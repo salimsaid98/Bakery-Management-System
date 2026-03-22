@@ -1,0 +1,3103 @@
+<!DOCTYPE html>
+<html lang="sw" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="theme-color" content="#1A1208">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bakery Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ THEME VARIABLES ═══ */
+:root{
+  --bg:#F5F0EA;--bg2:#EDE5D8;--bg3:#E3D8C8;
+  --card:#FFFFFF;--card2:#FAF7F3;
+  --text:#18120A;--text2:#5A4530;--text3:#9A8060;
+  --accent:#C85820;--acc2:#E88840;--acc3:#FFF2E5;
+  --green:#1A6838;--gbg:#D5F5E3;--gtext:#0F5028;
+  --red:#B01828;--rbg:#FDECEC;--rtext:#880818;
+  --blue:#1848A0;--bbg:#E0EAFF;--btext:#103880;
+  --amber:#904000;--abg:#FFF0D0;--atext:#703000;
+  --purple:#501A98;--pbg:#EEE5FF;--ptext:#380E78;
+  --border:#DDD0C0;--border2:#CCC0A8;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
+  --shadow2:0 4px 12px rgba(0,0,0,.1),0 12px 32px rgba(0,0,0,.06);
+  --r:14px;--rm:10px;--rs:7px;
+  --sb:#181008;--sb2:#221808;
+  --mob-safe:env(safe-area-inset-bottom,0px);
+}
+[data-theme="dark"]{
+  --bg:#0E0C08;--bg2:#181408;--bg3:#201A10;
+  --card:#181408;--card2:#201A10;
+  --text:#EEE5D5;--text2:#A89070;--text3:#685840;
+  --accent:#E07030;--acc2:#F09850;--acc3:#280E00;
+  --green:#22A848;--gbg:#082018;--gtext:#48D878;
+  --red:#E03848;--rbg:#200508;--rtext:#F87888;
+  --blue:#4878E8;--bbg:#080E28;--btext:#88B0F8;
+  --amber:#E09828;--abg:#201000;--atext:#F8C850;
+  --purple:#9860F0;--pbg:#100828;--ptext:#C8A8FF;
+  --border:#282010;--border2:#382E18;
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.25);
+  --shadow2:0 4px 12px rgba(0,0,0,.5),0 12px 32px rgba(0,0,0,.35);
+  --sb:#0A0805;--sb2:#120E08;
+}
+
+/* ═══ BASE ═══ */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh;line-height:1.5;transition:background .25s,color .25s}
+h1,h2,h3,h4{font-family:'DM Serif Display',Georgia,serif;font-weight:400;line-height:1.2}
+a{color:var(--accent);text-decoration:none}
+input,select,textarea,button{font-family:inherit;font-size:inherit}
+img{display:block;max-width:100%}
+
+/* ═══ LOADER ═══ */
+#_loader{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9999;transition:opacity .3s;
+  opacity:0;pointer-events:none;
+}
+#_loader.gone{opacity:0;pointer-events:none}
+.spin{
+  width:40px;height:40px;
+  border:3px solid var(--border2);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:_spin .7s linear infinite;
+}
+.spin-sm{
+  width:15px;height:15px;
+  border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;
+  border-radius:50%;
+  animation:_spin .7s linear infinite;
+  display:inline-block;vertical-align:middle;
+}
+.spin-dark{
+  width:15px;height:15px;
+  border:2px solid var(--border2);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:_spin .7s linear infinite;
+  display:inline-block;vertical-align:middle;
+}
+@keyframes _spin{to{transform:rotate(360deg)}}
+.load-lbl{font-size:13px;color:var(--text3);margin-top:16px;font-weight:500}
+.load-logo{font-size:42px;margin-bottom:20px}
+
+/* ═══ SYNC BADGE ═══ */
+#_sync{
+  position:fixed;top:14px;right:14px;z-index:9990;
+  padding:6px 14px;border-radius:20px;
+  font-size:12px;font-weight:600;
+  display:none;align-items:center;gap:7px;
+  box-shadow:var(--shadow2);
+  transition:all .2s;
+}
+
+/* ═══ SPA VIEWS ═══ */
+.v{display:none}
+.v.on{display:block}
+#v-login.on{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;min-height:100dvh;
+  background:var(--sb);
+}
+.app-wrap{display:flex;min-height:100vh;min-height:100dvh}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar{
+  width:234px;flex-shrink:0;
+  background:var(--sb);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;height:100dvh;
+  overflow-y:auto;overflow-x:hidden;
+  border-right:1px solid rgba(255,255,255,.04);
+}
+.sb-brand{
+  padding:16px 14px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:11px;
+}
+.sb-logo{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(145deg,var(--accent),var(--acc2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;box-shadow:0 3px 10px rgba(200,88,32,.3);
+}
+.sb-brand-name{font-size:15px;color:#EEE5D5;letter-spacing:-.2px}
+.sb-brand-role{font-size:10px;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:.7px;margin-top:1px}
+.sb-user{
+  margin:10px 12px 4px;padding:9px 12px;
+  background:rgba(255,255,255,.06);
+  border-radius:9px;
+  display:flex;align-items:center;gap:9px;
+}
+.sb-av{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;flex-shrink:0;
+  letter-spacing:.5px;
+}
+.sb-uname{font-size:12px;font-weight:600;color:rgba(255,255,255,.72);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-nav{padding:8px 8px;flex:1}
+.ni{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 11px;border-radius:9px;
+  color:rgba(255,255,255,.38);cursor:pointer;
+  transition:background .13s,color .13s;
+  font-size:13px;user-select:none;margin-bottom:1px;
+  position:relative;
+}
+.ni:hover{color:rgba(255,255,255,.78);background:rgba(255,255,255,.06)}
+.ni.on{color:#fff;background:rgba(220,100,40,.18);font-weight:600}
+.ni.on::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--acc2);border-radius:0 2px 2px 0}
+.ni-ic{font-size:16px;width:20px;text-align:center;flex-shrink:0;opacity:.7}
+.ni.on .ni-ic{opacity:1}
+.ni-badge{
+  margin-left:auto;background:var(--red);color:#fff;
+  font-size:10px;font-weight:700;padding:1px 6px;
+  border-radius:10px;min-width:18px;text-align:center;
+}
+.sb-foot{
+  padding:10px 12px calc(10px + var(--mob-safe));
+  border-top:1px solid rgba(255,255,255,.05);
+  display:flex;gap:8px;align-items:center;
+}
+.sb-logout{
+  flex:1;padding:9px 12px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:9px;
+  color:rgba(255,255,255,.4);font-size:12px;font-weight:500;
+  cursor:pointer;display:flex;align-items:center;gap:7px;
+  transition:all .13s;
+}
+.sb-logout:hover{background:rgba(255,255,255,.09);color:rgba(255,255,255,.75)}
+.sb-theme{
+  width:36px;height:36px;border-radius:9px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  color:rgba(255,255,255,.4);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;transition:all .13s;flex-shrink:0;
+}
+.sb-theme:hover{background:rgba(255,255,255,.1);color:rgba(255,255,255,.8)}
+
+/* ═══ MAIN ═══ */
+.main{flex:1;min-width:0;overflow-y:auto;background:var(--bg)}
+.pg{display:none;padding:22px 22px 28px;max-width:1060px}
+.pg.on{display:block}
+
+/* PAGE HEADER */
+.ph{margin-bottom:20px}
+.ph h2{font-size:23px;color:var(--text)}
+.ph p{font-size:13px;color:var(--text3);margin-top:3px}
+.ph-row{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
+
+/* ═══ CARDS ═══ */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card.mb{margin-bottom:14px}
+.ct{
+  font-family:'DM Serif Display',serif;font-size:15px;
+  color:var(--text);margin-bottom:14px;padding-bottom:10px;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+
+/* ═══ METRICS ═══ */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.m2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mc{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px 18px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+  transition:transform .15s,box-shadow .15s;
+  cursor:default;
+}
+.mc:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.mc::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--mc-color,var(--accent));
+  border-radius:var(--r) var(--r) 0 0;
+}
+.mc-icon{
+  position:absolute;top:14px;right:14px;
+  font-size:22px;opacity:.12;
+  transition:opacity .15s;
+}
+.mc:hover .mc-icon{opacity:.2}
+.mc-accent{--mc-color:var(--accent)}
+.mc-green{--mc-color:var(--green)}
+.mc-red{--mc-color:var(--red)}
+.mc-blue{--mc-color:var(--blue)}
+.mc-amber{--mc-color:var(--amber)}
+.mc-purple{--mc-color:var(--purple)}
+.ml{
+  font-size:10px;color:var(--text3);
+  text-transform:uppercase;letter-spacing:.7px;
+  margin-bottom:8px;font-weight:700;
+  display:flex;align-items:center;gap:5px;
+}
+.mv{
+  font-family:'DM Serif Display',serif;font-size:22px;
+  color:var(--text);line-height:1.1;
+  animation:_fadeup .3s ease both;
+}
+.ms{font-size:11px;color:var(--text3);margin-top:5px;font-weight:500}
+@keyframes _fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ═══ CARD ENHANCEMENTS ═══ */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px;box-shadow:var(--shadow);
+  animation:_fadein .25s ease both;
+}
+@keyframes _fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card.mb{margin-bottom:14px}
+.card.card-accent{border-top:3px solid var(--accent)}
+.card.card-green{border-top:3px solid var(--green)}
+.card.card-amber{border-top:3px solid var(--amber);background:var(--abg)}
+.ct{
+  font-family:'DM Serif Display',serif;font-size:15px;
+  color:var(--text);margin-bottom:14px;padding-bottom:11px;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;
+}
+.ct-icon{font-size:18px;opacity:.6}
+
+/* ═══ BADGES ═══ */
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;letter-spacing:.1px}
+.bg-g{background:var(--gbg);color:var(--gtext)}
+.bg-r{background:var(--rbg);color:var(--rtext)}
+.bg-a{background:var(--abg);color:var(--atext)}
+.bg-b{background:var(--bbg);color:var(--btext)}
+.bg-p{background:var(--pbg);color:var(--ptext)}
+.bg-gray{background:var(--bg2);color:var(--text2)}
+
+/* ═══ TABLES ═══ */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{
+  text-align:left;font-weight:700;font-size:10px;
+  color:var(--text3);padding:9px 12px;
+  border-bottom:1.5px solid var(--border);
+  text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;
+  background:var(--card2);position:sticky;top:0;z-index:1;
+}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2)}
+
+/* ═══ FORMS ═══ */
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px}
+.fg input,.fg select,.fg textarea{
+  padding:10px 13px;
+  border:1.5px solid var(--border);border-radius:var(--rm);
+  background:var(--bg);color:var(--text);
+  font-size:14px;outline:none;
+  transition:border-color .14s,box-shadow .14s;width:100%;
+}
+.fg input:focus,.fg select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(200,88,32,.1);
+}
+.fg input[readonly]{background:var(--bg2);color:var(--text3)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* ═══ BUTTONS ═══ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 18px;border-radius:var(--rm);
+  font-size:13px;font-weight:600;cursor:pointer;border:none;
+  transition:all .14s;white-space:nowrap;letter-spacing:.1px;
+  position:relative;overflow:hidden;
+}
+.btn::after{
+  content:'';position:absolute;inset:0;
+  background:rgba(255,255,255,.0);transition:background .14s;
+}
+.btn:hover::after{background:rgba(255,255,255,.06)}
+.btn:active{transform:scale(.97)!important}
+.btn-p{
+  background:linear-gradient(135deg,var(--accent),var(--acc2));
+  color:#fff;
+  box-shadow:0 2px 8px rgba(200,88,32,.3),0 1px 2px rgba(200,88,32,.2);
+}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(200,88,32,.4)}
+.btn-p:active{transform:scale(.97)}
+.btn-s{background:var(--card);color:var(--text2);border:1.5px solid var(--border)}
+.btn-s:hover{background:var(--bg2)}
+.btn-g{background:var(--gbg);color:var(--gtext);border:1.5px solid rgba(26,104,56,.18)}
+.btn-g:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.btn-d{background:var(--rbg);color:var(--rtext);border:1.5px solid rgba(176,24,40,.14)}
+.btn-d:hover{filter:brightness(1.05)}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-xs{padding:4px 9px;font-size:11px}
+.btn-full{width:100%}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none!important;filter:none!important}
+/* Loading state */
+.btn.loading{pointer-events:none;opacity:.8}
+.btn.loading .btn-txt{opacity:0}
+.btn.loading::before{
+  content:'';position:absolute;
+  width:16px;height:16px;
+  border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;
+  border-radius:50%;
+  animation:_spin .65s linear infinite;
+}
+.btn-s.loading::before,.btn-g.loading::before,.btn-d.loading::before{
+  border-color:var(--border2);
+  border-top-color:var(--accent);
+}
+
+/* ═══ ALERTS ═══ */
+.alert{padding:11px 14px;border-radius:var(--rm);font-size:13px;margin-bottom:14px;border:1px solid transparent;line-height:1.5}
+.al-g{background:var(--gbg);color:var(--gtext);border-color:rgba(26,104,56,.15)}
+.al-r{background:var(--rbg);color:var(--rtext);border-color:rgba(176,24,40,.15)}
+.al-a{background:var(--abg);color:var(--atext);border-color:rgba(144,64,0,.15)}
+.al-b{background:var(--bbg);color:var(--btext);border-color:rgba(24,72,160,.15)}
+
+/* ═══ MODAL ═══ */
+.mo{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;
+  z-index:500;padding:16px;
+}
+.mo.on{display:flex}
+.md{
+  background:var(--card);border-radius:var(--r);padding:24px;
+  width:100%;max-width:520px;
+  box-shadow:var(--shadow2);max-height:94vh;overflow-y:auto;
+  border:1px solid var(--border);
+  animation:_pop .18s ease;
+}
+@keyframes _pop{from{transform:translateY(12px) scale(.97);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.mt{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:18px;color:var(--text)}
+.ma{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid var(--border)}
+
+/* ═══ MISC ═══ */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.fb{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.fr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.divl{height:1px;background:var(--border);margin:14px 0}
+.empty{text-align:center;padding:32px 20px;color:var(--text3);font-size:13px}
+.sel-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+
+/* ═══ CART ═══ */
+.cart-grid{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+.prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start}
+.pb{
+  border:1.5px solid var(--border);border-radius:var(--r);
+  padding:13px;cursor:pointer;background:var(--card);
+  transition:all .14s;text-align:left;
+}
+.pb:hover{border-color:var(--accent);background:var(--acc3);transform:translateY(-1px);box-shadow:var(--shadow)}
+.pb:active{transform:none}
+.pb.ns{opacity:.35;cursor:not-allowed;pointer-events:none;filter:grayscale(.3)}
+.pb-name{font-weight:700;font-size:13px;margin-bottom:3px;color:var(--text)}
+.pb-stock{font-size:11px;margin-bottom:7px;font-weight:500}
+.pb-bei{font-size:15px;font-weight:700;color:var(--accent)}
+.cart-panel{
+  background:var(--card2);border:1.5px solid var(--border);
+  border-radius:var(--r);padding:15px;
+  display:flex;flex-direction:column;
+  position:sticky;top:16px;
+}
+.cart-title{font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:13px;color:var(--text)}
+.ci{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid var(--border)}
+.ci:last-child{border-bottom:none}
+.ci-n{flex:1;font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
+.ci-sub{font-size:11px;color:var(--text3);font-weight:400}
+.qb{
+  width:27px;height:27px;border:1.5px solid var(--border);
+  border-radius:var(--rs);background:var(--card);cursor:pointer;
+  font-size:16px;display:flex;align-items:center;justify-content:center;
+  transition:all .12s;color:var(--text2);flex-shrink:0;
+}
+.qb:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.ci-s{font-size:12px;color:var(--text2);min-width:68px;text-align:right;font-weight:600}
+.ci-d{color:var(--red);cursor:pointer;font-size:18px;line-height:1;flex-shrink:0;opacity:.5;padding:2px}
+.ci-d:hover{opacity:1}
+.ctr{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:var(--text2)}
+.ctr.big{font-size:17px;font-weight:700;color:var(--text);padding-top:8px;margin-top:5px;border-top:2px solid var(--border)}
+
+/* ═══ PAGINATION ═══ */
+.pag{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.pag-info{font-size:11px;color:var(--text3);font-weight:500}
+.pag-btns{display:flex;gap:4px;flex-wrap:wrap}
+.pag-btn{
+  padding:5px 10px;border:1.5px solid var(--border);
+  border-radius:var(--rs);font-size:12px;font-weight:500;
+  cursor:pointer;background:var(--card);color:var(--text2);
+  transition:all .12s;
+}
+.pag-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pag-btn.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.pag-btn:disabled{opacity:.3;cursor:default}
+
+/* ═══ COUNTER GRID ═══ */
+.cpg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cpc{
+  border:1.5px solid var(--border);border-radius:var(--r);
+  padding:15px;background:var(--card);transition:border-color .14s;
+}
+.cpc:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,88,32,.07)}
+.cpc-name{font-size:14px;font-weight:700;margin-bottom:3px;color:var(--text)}
+.cpc-stock{font-size:11px;margin-bottom:10px;font-weight:600}
+.qty-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.qi{
+  flex:1;min-width:0;padding:8px;
+  border:1.5px solid var(--border);border-radius:var(--rm);
+  font-size:16px;font-weight:700;text-align:center;
+  background:var(--bg);color:var(--text);
+  transition:border-color .14s,box-shadow .14s;
+}
+.qi:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(200,88,32,.1)}
+.wi{
+  width:58px;padding:6px;border:1.5px solid rgba(176,24,40,.3);
+  border-radius:var(--rm);font-size:13px;font-weight:600;
+  text-align:center;background:var(--rbg);color:var(--rtext);
+}
+.wi:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(176,24,40,.1)}
+.ab{
+  padding:6px 9px;border:1.5px solid var(--border);
+  border-radius:var(--rs);background:var(--card);
+  cursor:pointer;font-size:12px;font-weight:500;
+  color:var(--text2);transition:all .12s;
+}
+.ab:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ═══ LOGIN ═══ */
+.login-wrap{width:100%;max-width:380px;padding:20px}
+.login-brand{text-align:center;margin-bottom:26px}
+.login-logo{
+  width:64px;height:64px;border-radius:18px;
+  background:linear-gradient(145deg,var(--accent),var(--acc2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;margin:0 auto 14px;
+  box-shadow:0 8px 28px rgba(200,88,32,.35);
+}
+.login-brand h1{color:#EEE5D5;font-size:26px;margin-bottom:4px;letter-spacing:-.3px}
+.login-brand p{color:rgba(255,255,255,.3);font-size:13px}
+.login-card{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:18px;padding:26px;
+}
+.login-card h2{color:#EEE5D5;font-size:19px;margin-bottom:4px}
+.login-card p{color:rgba(255,255,255,.32);font-size:13px;margin-bottom:20px}
+.login-card .fg{margin-bottom:14px}
+.login-card .fg label{color:rgba(255,255,255,.35)}
+.login-card .fg input{
+  background:rgba(255,255,255,.08);
+  border-color:rgba(255,255,255,.1);color:#EEE5D5;
+  border-radius:var(--rm);
+}
+.login-card .fg input:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(232,136,64,.2)}
+.login-card .fg input::placeholder{color:rgba(255,255,255,.2)}
+.login-err{color:#F07888;font-size:13px;text-align:center;min-height:20px;margin:8px 0;font-weight:500}
+.login-btn{
+  width:100%;padding:13px;margin-top:4px;
+  background:linear-gradient(135deg,var(--accent),var(--acc2));
+  color:#fff;border:none;border-radius:var(--rm);
+  font-size:14px;font-weight:700;cursor:pointer;
+  transition:all .15s;
+  box-shadow:0 4px 16px rgba(200,88,32,.35);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(200,88,32,.45)}
+.login-btn:active{transform:none}
+.login-btn:disabled{opacity:.7;transform:none}
+
+/* ═══ MOBILE NAV ═══ */
+.mob-bar{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--sb);
+  border-top:1px solid rgba(255,255,255,.06);
+  box-shadow:0 -4px 20px rgba(0,0,0,.3);
+  z-index:400;
+  padding:0 0 var(--mob-safe);
+}
+.mob-items{display:flex}
+.mob-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:3px;padding:9px 4px;
+  color:rgba(255,255,255,.3);cursor:pointer;
+  font-size:10px;font-weight:600;letter-spacing:.2px;
+  transition:color .14s;
+  -webkit-user-select:none;user-select:none;
+}
+.mob-item.on{color:var(--acc2)}
+.mob-ic-bg{
+  width:40px;height:30px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:10px;transition:background .14s;
+  margin-bottom:1px;
+}
+.mob-item.on .mob-ic-bg{background:rgba(224,136,64,.15)}
+.mob-ic{font-size:18px;line-height:1}
+.mob-badge{
+  position:absolute;top:6px;right:calc(50% - 20px);
+  background:var(--red);color:#fff;
+  font-size:9px;font-weight:700;
+  padding:1px 5px;border-radius:8px;
+  min-width:16px;text-align:center;
+}
+
+/* ═══ SECTION CARDS (pending, etc) ═══ */
+.section-pending{
+  border:2px solid var(--amber);border-radius:var(--r);
+  padding:18px;margin-bottom:16px;
+  background:var(--abg);
+}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .mob-bar{display:block}
+  .pg{padding:14px 14px calc(70px + var(--mob-safe))}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .m3{grid-template-columns:repeat(2,1fr)}
+  .g2,.g3,.cpg{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+  .cart-grid{grid-template-columns:1fr}
+  .prod-grid{grid-template-columns:repeat(2,1fr)}
+  .md{border-radius:var(--r) var(--r) 0 0;margin-top:auto;margin-bottom:0;max-height:90vh;padding:20px}
+  .mo.on{align-items:flex-end;padding:0}
+}
+@media(max-width:400px){
+  .metrics,.m3{grid-template-columns:repeat(2,1fr)}
+  .prod-grid{grid-template-columns:1fr 1fr}
+}
+@media(hover:none){
+  .btn-p:hover{transform:none;box-shadow:0 2px 8px rgba(200,88,32,.28)}
+  .pb:hover{transform:none;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="_loader">
+  <div class="load-logo">🍞</div>
+  <div class="spin"></div>
+  <div class="load-lbl">Inapakia...</div>
+</div>
+<!-- SYNC BADGE -->
+<div id="_sync"></div>
+
+
+<!-- ══════════ LOGIN VIEW ══════════ -->
+<!-- ══════════ LOGIN VIEW ══════════ -->
+<div id="v-login" class="v on">
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="login-logo">🍞</div>
+      <h1>Bakery Manager</h1>
+      <p>Mfumo wa Usimamizi wa Biashara</p>
+    </div>
+    <div class="login-card">
+      <h2>Karibu tena</h2>
+      <p>Ingia kwa akaunti yako kuendelea</p>
+      <div class="fg">
+        <label>Username</label>
+        <input type="text" id="l-user" placeholder="username" autocomplete="username">
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <div class="login-err" id="l-err"></div>
+      <button class="login-btn" id="l-btn" type="button">
+        <span id="l-btn-text">Ingia</span>
+        <span id="l-btn-spin" style="display:none"><span class="spin-sm"></span></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ COUNTER VIEW ══════════ -->
+<div id="v-counter" class="v">
+  <div class="app-wrap">
+    <aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">🍞</div>
+    <div>
+      <div class="sb-brand-name">Bakery</div>
+      <div class="sb-brand-role">Counter</div>
+    </div>
+  </div>
+  <div class="sb-user">
+    <div class="sb-av" id="c-av">--</div>
+    <div class="sb-uname" id="c-sb-user">—</div>
+  </div>
+  <nav class="sb-nav"><div class="ni on" data-c="c-dashboard"><span class="ni-ic">📊</span><span>Dashboard</span></div>
+<div class="ni" data-c="c-uzalishaji"><span class="ni-ic">🏭</span><span>Ingiza Uzalishaji</span></div>
+<div class="ni" data-c="c-opening"><span class="ni-ic">📋</span><span>Closing Balance</span></div>
+<div class="ni" data-c="c-historia"><span class="ni-ic">📜</span><span>Historia Yangu</span></div></nav>
+  <div class="sb-foot">
+    <button class="sb-logout" onclick="doLogout()"><span>↩</span><span>Toka</span></button>
+    <button class="sb-theme" onclick="toggleTheme()" title="Giza/Mwanga">🌙</button>
+  </div>
+</aside>
+    <main class="main">
+
+      <!-- C-DASHBOARD -->
+      <section class="pg on" id="c-dashboard">
+        <div class="ph ph-row">
+          <div><h2>Dashboard</h2><p id="c-dash-date"></p></div>
+          <button class="btn btn-p" onclick="cGoto('c-uzalishaji')">+ Ingiza Uzalishaji</button>
+        </div>
+        <div class="metrics">
+          <div class="mc mc-accent"><span class="mc-icon">🍞</span><div class="ml">Pkt leo</div><div class="mv" id="c-dm-pkt">0</div></div>
+          <div class="mc mc-red"><span class="mc-icon">🗑</span><div class="ml">Waste leo</div><div class="mv" id="c-dm-waste">0</div></div>
+          <div class="mc mc-blue"><span class="mc-icon">📦</span><div class="ml">Batches zangu</div><div class="mv" id="c-dm-batches">0</div></div>
+          <div class="mc mc-green"><span class="mc-icon">✨</span><div class="ml">Bidhaa tofauti</div><div class="mv" id="c-dm-prods">0</div></div>
+        </div>
+        <div class="row2">
+          <div class="card"><div class="ct">Stock ya Sasa</div><div id="c-dash-stock"></div></div>
+          <div class="card"><div class="ct">Batches Zangu Leo</div><div id="c-dash-batches"></div></div>
+        </div>
+      </section>
+
+      <!-- C-UZALISHAJI -->
+      <section class="pg" id="c-uzalishaji">
+        <div class="ph"><h2>Ingiza Uzalishaji</h2><p>Ingiza idadi ya mikate iliyotoka oveni</p></div>
+        <div class="card mb">
+          <div class="ct">Tarehe na Maelezo</div>
+          <div class="g2">
+            <div class="fg"><label>Tarehe</label><input type="date" id="c-uz-date"></div>
+            <div class="fg"><label>Maelezo (hiari)</label><input type="text" id="c-uz-note" placeholder="Batch ya asubuhi..."></div>
+          </div>
+        </div>
+        <div class="card mb">
+          <div class="ct">Idadi kwa Kila Bidhaa</div>
+          <div class="cpg" id="c-prod-grid"></div>
+        </div>
+        <div class="card">
+          <div class="ct">Muhtasari</div>
+          <div id="c-uz-summary"><div class="empty">Ingiza idadi ili kuona muhtasari</div></div>
+          <button class="btn btn-p btn-full" style="margin-top:16px;padding:13px" id="c-batch-save-btn" onclick="cSaveBatch()"><span class="btn-txt">Hifadhi Batch</span></button>
+        </div>
+      </section>
+
+      <!-- C-OPENING/CLOSING -->
+      <section class="pg" id="c-opening">
+        <div class="ph"><h2>Closing Balance</h2><p>Weka idadi ya mikate mwisho wa shift yako</p></div>
+        <div class="card mb">
+          <div class="ct fb"><span>Idadi ya Mikate Unayoiacha</span><span style="font-size:12px;color:var(--text3)">Admin ataithibitisha</span></div>
+          <div class="alert al-b" style="margin-bottom:14px">Hesabu mikate yote iliyobaki na uandike hapa. Admin ataithibitisha na kuongeza stock.</div>
+          <div id="c-ob-grid" class="g3" style="margin-bottom:16px"></div>
+          <div class="fg" style="margin-bottom:14px">
+            <label>Maelezo (hiari)</label>
+            <input type="text" id="c-ob-note" placeholder="Mfano: Slesi 25, Nana 18...">
+          </div>
+          <button class="btn btn-p btn-full" style="padding:13px" id="c-closing-btn" onclick="cSaveClosing()"><span class="btn-txt">Wasilisha kwa Admin</span></button>
+        </div>
+        <div class="card">
+          <div class="ct">Historia ya Closings Zangu</div>
+          <div class="tw"><table>
+            <thead><tr><th>Tarehe</th><th>Wakati</th><th>Bidhaa Zilizobaki</th><th>Jumla Pkt</th><th>Hali</th></tr></thead>
+            <tbody id="c-ob-hist"></tbody>
+          </table></div>
+          <div class="pag"><div class="pag-info" id="c-ob-info"></div><div class="pag-btns" id="c-ob-btns"></div></div>
+        </div>
+      </section>
+
+      <!-- C-HISTORIA -->
+      <section class="pg" id="c-historia">
+        <div class="ph ph-row">
+          <div><h2>Historia Yangu</h2></div>
+          <select id="c-hist-filter" onchange="cRenderHistoria()" style="padding:7px 11px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:12px;background:var(--bg);color:var(--text)">
+            <option value="leo">Leo</option><option value="wiki">Wiki</option><option value="zote">Zote</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="tw"><table>
+            <thead><tr><th>Tarehe</th><th>Wakati</th><th>Bidhaa</th><th>Pkt</th><th>Waste</th><th>Maelezo</th><th></th></tr></thead>
+            <tbody id="c-hist-tbody"></tbody>
+          </table></div>
+          <div class="pag"><div class="pag-info" id="c-hist-info"></div><div class="pag-btns" id="c-hist-btns"></div></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <nav class="mob-bar"><div class="mob-items"><div class="mob-item on" data-c="c-dashboard"><div class="mob-ic-bg"><span class="mob-ic">📊</span></div><span>Home</span></div><div class="mob-item" data-c="c-uzalishaji"><div class="mob-ic-bg"><span class="mob-ic">🏭</span></div><span>Ingiza</span></div><div class="mob-item" data-c="c-opening"><div class="mob-ic-bg"><span class="mob-ic">📋</span></div><span>Closing</span></div><div class="mob-item" data-c="c-historia"><div class="mob-ic-bg"><span class="mob-ic">📜</span></div><span>Historia</span></div><div class="mob-item" onclick="doLogout()" style="color:rgba(255,120,120,.8)"><div class="mob-ic-bg"><span class="mob-ic">↩</span></div><span>Toka</span></div></div></nav>
+</div>
+
+<!-- ══════════ SELLER VIEW ══════════ -->
+<div id="v-seller" class="v">
+  <div class="app-wrap">
+    <aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">🍞</div>
+    <div>
+      <div class="sb-brand-name">Bakery</div>
+      <div class="sb-brand-role">Seller</div>
+    </div>
+  </div>
+  <div class="sb-user">
+    <div class="sb-av" id="s-av">--</div>
+    <div class="sb-uname" id="s-sb-user">—</div>
+  </div>
+  <nav class="sb-nav"><div class="ni on" data-s="s-dashboard"><span class="ni-ic">📊</span><span>Dashboard</span></div>
+<div class="ni" data-s="s-uza"><span class="ni-ic">🛒</span><span>Uza Bidhaa</span></div>
+<div class="ni" data-s="s-historia"><span class="ni-ic">📜</span><span>Sales History</span></div>
+<div class="ni" data-s="s-wateja"><span class="ni-ic">👥</span><span>Wateja / Mkopo</span></div></nav>
+  <div class="sb-foot">
+    <button class="sb-logout" onclick="doLogout()"><span>↩</span><span>Toka</span></button>
+    <button class="sb-theme" onclick="toggleTheme()" title="Giza/Mwanga">🌙</button>
+  </div>
+</aside>
+    <main class="main">
+
+      <!-- S-DASHBOARD -->
+      <section class="pg on" id="s-dashboard">
+        <div class="ph ph-row">
+          <div><h2>Dashboard</h2><p id="s-dash-date"></p></div>
+          <button class="btn btn-p" onclick="sGoto('s-uza')">+ Uza Sasa</button>
+        </div>
+        <div class="metrics">
+          <div class="mc mc-accent"><span class="mc-icon">💰</span><div class="ml">Mapato yangu leo</div><div class="mv" id="s-dm-mapato">Tsh 0</div></div>
+          <div class="mc mc-blue"><span class="mc-icon">📦</span><div class="ml">Pkt zilizouzwa</div><div class="mv" id="s-dm-pkt">0</div></div>
+          <div class="mc mc-red"><span class="mc-icon">⚠️</span><div class="ml">Mkopo wa leo</div><div class="mv" id="s-dm-mkopo">Tsh 0</div></div>
+          <div class="mc mc-amber"><span class="mc-icon">📋</span><div class="ml">Madeni yangu</div><div class="mv" id="s-dm-deni">Tsh 0</div></div>
+        </div>
+        <div class="row2">
+          <div class="card"><div class="ct">Stock Iliyopo</div><div id="s-dash-stock"></div></div>
+          <div class="card"><div class="ct">Mauzo Yangu Leo</div><div id="s-dash-sales"></div></div>
+        </div>
+      </section>
+
+      <!-- S-UZA -->
+      <section class="pg" id="s-uza">
+        <div class="ph"><h2>Uza Bidhaa</h2><p>Chagua bidhaa, ongeza cart, thibitisha</p></div>
+        <div class="card mb">
+          <div class="ct">Mteja</div>
+          <div class="g2">
+            <div class="fg"><label>Mteja aliyehifadhiwa</label><select id="s-mteja-sel"></select></div>
+            <div class="fg"><label>au Mteja mpya</label><input type="text" id="s-mteja-mpya" placeholder="Andika jina mpya..."></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
+            <input type="checkbox" id="s-mkopo-chk" onchange="sToggleMkopo()" style="width:16px;height:16px;accent-color:var(--red);cursor:pointer">
+            <label for="s-mkopo-chk" style="font-size:13px;color:var(--text2);cursor:pointer">Mauzo haya ni mkopo</label>
+          </div>
+          <div id="s-mkopo-row" style="display:none;margin-top:10px">
+            <div class="fg"><label>Kiasi cha mkopo (Tsh)</label><input type="number" id="s-mkopo-kiasi" placeholder="0"></div>
+          </div>
+        </div>
+        <div class="cart-grid">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Chagua Bidhaa</div>
+            <div class="prod-grid" id="s-cart-prods"></div>
+          </div>
+          <div class="cart-panel">
+            <div class="cart-title">🛒 Cart</div>
+            <div style="flex:1;min-height:140px" id="s-cart-items"><div class="empty" style="padding:24px">Bonyeza bidhaa kuziongeza</div></div>
+            <div style="border-top:1.5px solid var(--border);padding-top:12px;margin-top:10px">
+              <div class="ctr"><span>Pkt:</span><span id="s-cart-pkt">0</span></div>
+              <div class="ctr big"><span>Jumla:</span><span id="s-cart-total">Tsh 0</span></div>
+            </div>
+            <button class="btn btn-p btn-full" style="margin-top:12px;padding:13px" id="s-cart-save-btn" onclick="sSaveCart()"><span class="btn-txt">Thibitisha Mauzo</span></button>
+            <button class="btn btn-s btn-full" style="margin-top:8px" onclick="sClearCart()">Futa Cart</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- S-HISTORIA -->
+      <section class="pg" id="s-historia">
+        <div class="ph ph-row">
+          <div><h2>Sales History</h2></div>
+          <select id="s-hist-filter" onchange="sRenderHistoria()" style="padding:7px 11px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:12px;background:var(--bg);color:var(--text)">
+            <option value="leo">Leo</option><option value="wiki">Wiki</option><option value="mwezi">Mwezi</option><option value="zote">Zote</option>
+          </select>
+        </div>
+        <div class="metrics m3">
+          <div class="mc mc-accent"><span class="mc-icon">💰</span><div class="ml">Mapato</div><div class="mv" id="s-hs-mapato">Tsh 0</div></div>
+          <div class="mc mc-blue"><span class="mc-icon">📦</span><div class="ml">Pkt</div><div class="mv" id="s-hs-pkt">0</div></div>
+          <div class="mc mc-red"><span class="mc-icon">⚠️</span><div class="ml">Mkopo</div><div class="mv" id="s-hs-mkopo">Tsh 0</div></div>
+        </div>
+        <div class="card">
+          <div class="tw"><table>
+            <thead><tr><th>Tarehe</th><th>Wakati</th><th>Bidhaa</th><th>Pkt</th><th>Jumla</th><th>Mteja</th><th>Malipo</th></tr></thead>
+            <tbody id="s-hist-tbody"></tbody>
+          </table></div>
+          <div class="pag"><div class="pag-info" id="s-hist-info"></div><div class="pag-btns" id="s-hist-btns"></div></div>
+        </div>
+      </section>
+
+      <!-- S-WATEJA LIST + PROFILE -->
+      <section class="pg" id="s-wateja">
+        <div id="s-wt-list">
+          <div class="ph ph-row">
+            <div><h2>Wateja Wangu</h2></div>
+            <button class="btn btn-p" onclick="openMo('mo-s-mteja')">+ Mteja Mpya</button>
+          </div>
+          <div class="metrics m3">
+            <div class="mc mc-blue"><span class="mc-icon">👥</span><div class="ml">Jumla wateja</div><div class="mv" id="s-wt-count">0</div></div>
+            <div class="mc mc-red"><span class="mc-icon">⚠️</span><div class="ml">Wenye deni</div><div class="mv" id="s-wt-deni-c">0</div></div>
+            <div class="mc mc-amber"><span class="mc-icon">💸</span><div class="ml">Jumla deni kwangu</div><div class="mv" id="s-wt-deni-t">Tsh 0</div></div>
+          </div>
+          <div class="card">
+            <div class="ct">Orodha ya Wateja</div>
+            <div class="tw"><table>
+              <thead><tr><th>Jina</th><th>Simu</th><th>Deni Kwangu</th><th>Mwisho Kununua</th><th>Jumla Manunuzi</th><th></th></tr></thead>
+              <tbody id="s-wt-tbody"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div id="s-wt-profile" style="display:none">
+          <div class="ph ph-row">
+            <div style="display:flex;align-items:center;gap:12px">
+              <button class="btn btn-s btn-sm" onclick="sCloseProfile()">&#8592; Rudi</button>
+              <div><h2 id="s-pr-jina">Mteja</h2><p id="s-pr-simu" style="color:var(--text3)"></p></div>
+            </div>
+            <button class="btn btn-g btn-sm" id="s-pr-lipa-btn" onclick="sOpenLipaProfile()" style="display:none">Lipa Deni</button>
+          </div>
+          <div class="metrics">
+            <div class="mc mc-accent"><span class="mc-icon">💰</span><div class="ml">Jumla Manunuzi</div><div class="mv" id="s-pr-jumla">Tsh 0</div></div>
+            <div class="mc mc-blue"><span class="mc-icon">🧾</span><div class="ml">Jumla Orders</div><div class="mv" id="s-pr-orders">0</div></div>
+            <div class="mc mc-green"><span class="mc-icon">📦</span><div class="ml">Jumla Pkt</div><div class="mv" id="s-pr-pkt">0</div></div>
+            <div class="mc mc-red"><span class="mc-icon">⚠️</span><div class="ml">Deni Kwangu</div><div class="mv" id="s-pr-deni">Tsh 0</div></div>
+          </div>
+          <div class="card mb">
+            <div class="ct fb"><span>Historia ya Orders</span><span style="font-size:12px;color:var(--text3)">Mpya kwanza</span></div>
+            <div class="tw"><table>
+              <thead><tr><th>Tarehe</th><th>Wakati</th><th>Bidhaa</th><th>Pkt</th><th>Jumla</th><th>Hali Malipo</th></tr></thead>
+              <tbody id="s-pr-orders-tbody"></tbody>
+            </table></div>
+            <div class="pag"><div class="pag-info" id="s-pr-ord-info"></div><div class="pag-btns" id="s-pr-ord-btns"></div></div>
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:var(--text2)">Bidhaa inayopendwa zaidi:</span>
+              <strong id="s-pr-fav" style="color:var(--accent)">—</strong>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ct fb"><span>Historia ya Malipo</span><span style="font-size:12px;color:var(--text3)">Mpya kwanza</span></div>
+            <div class="tw"><table>
+              <thead><tr><th>Tarehe</th><th>Aina</th><th>Maelezo</th><th>Kiasi</th><th>Balance Baada</th></tr></thead>
+              <tbody id="s-pr-pay-tbody"></tbody>
+            </table></div>
+            <div class="pag"><div class="pag-info" id="s-pr-pay-info"></div><div class="pag-btns" id="s-pr-pay-btns"></div></div>
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:var(--text2)">Jumla imelipwa:</span>
+              <strong id="s-pr-tot-lipa" style="color:var(--green)">Tsh 0</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <nav class="mob-bar"><div class="mob-items"><div class="mob-item on" data-s="s-dashboard"><div class="mob-ic-bg"><span class="mob-ic">📊</span></div><span>Home</span></div><div class="mob-item" data-s="s-uza"><div class="mob-ic-bg"><span class="mob-ic">🛒</span></div><span>Uza</span></div><div class="mob-item" data-s="s-historia"><div class="mob-ic-bg"><span class="mob-ic">📜</span></div><span>Historia</span></div><div class="mob-item" data-s="s-wateja"><div class="mob-ic-bg"><span class="mob-ic">👥</span></div><span>Wateja</span></div><div class="mob-item" onclick="doLogout()" style="color:rgba(255,120,120,.8)"><div class="mob-ic-bg"><span class="mob-ic">↩</span></div><span>Toka</span></div></div></nav>
+</div>
+
+<!-- ══════════ ADMIN VIEW ══════════ -->
+<div id="v-admin" class="v">
+  <div class="app-wrap">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-logo">🍞</div>
+        <div>
+          <div class="sb-brand-name">Bakery</div>
+          <div class="sb-brand-role">Admin</div>
+        </div>
+      </div>
+      <div class="sb-user">
+        <div class="sb-av" id="a-av">AD</div>
+        <div class="sb-uname" id="a-sb-user">Admin</div>
+      </div>
+      <nav class="sb-nav">
+        <div class="ni on" data-apg="a-dashboard"><span class="ni-ic">📊</span><span>Dashboard</span></div>
+        <div class="ni" data-apg="a-mauzo"><span class="ni-ic">🛒</span><span>Mauzo</span></div>
+        <div class="ni" data-apg="a-uzalishaji"><span class="ni-ic">🏭</span><span>Uzalishaji</span></div>
+        <div class="ni" data-apg="a-wateja"><span class="ni-ic">👥</span><span>Wateja &amp; Mkopo</span></div>
+        <div class="ni" data-apg="a-matumizi"><span class="ni-ic">💸</span><span>Matumizi</span></div>
+        <div class="ni" data-apg="a-ripoti"><span class="ni-ic">📈</span><span>Ripoti</span></div>
+        <div class="ni" data-apg="a-analytics"><span class="ni-ic">🔬</span><span>Analytics</span></div>
+        <div class="ni" data-apg="a-invoice"><span class="ni-ic">🧾</span><span>Invoice &amp; Print</span></div>
+        <div class="ni" data-apg="a-bidhaa"><span class="ni-ic">🍞</span><span>Bidhaa</span></div>
+        <div class="ni" data-apg="a-watumiaji"><span class="ni-ic">👤</span><span>Watumiaji</span></div>
+        <div class="ni" data-apg="a-settings"><span class="ni-ic">⚙️</span><span>Mipangilio</span></div>
+      </nav>
+      <div class="sb-foot">
+        <button class="sb-logout" onclick="doLogout()"><span>↩</span><span>Toka</span></button>
+        <button class="sb-theme" onclick="toggleTheme()" title="Giza/Mwanga">🌙</button>
+      </div>
+    </aside>
+    <main class="main">
+      <!-- A: DASHBOARD -->
+      <section class="pg on" id="a-dashboard">
+        <div class="ph ph-row">
+          <div><h2>Dashboard</h2><p id="a-dash-date"></p></div>
+          <span class="badge bg-p" style="font-size:12px;padding:5px 12px">Admin</span>
+        </div>
+        <div class="metrics">
+          <div class="mc"><div class="ml">Mapato leo</div><div class="mv" id="a-dm-mapato">Tsh 0</div></div>
+          <div class="mc"><div class="ml">Pkt zilizouzwa</div><div class="mv" id="a-dm-pkt">0</div></div>
+          <div class="mc"><div class="ml">Mkopo leo</div><div class="mv" id="a-dm-mkopo" style="color:#9B2335">Tsh 0</div></div>
+          <div class="mc"><div class="ml">Matumizi leo</div><div class="mv" id="a-dm-matumizi">Tsh 0</div></div>
+        </div>
+        <div class="row2">
+          <div class="card"><div class="ct">Stock ya Sasa</div><div id="a-dash-stock"></div></div>
+          <div class="card"><div class="ct">Onyo za Mfumo</div><div id="a-dash-alerts"></div></div>
+        </div>
+        <div class="row2">
+          <div class="card"><div class="ct">Mauzo kwa Seller (Leo)</div><div id="a-dash-sellers"></div></div>
+          <div class="card"><div class="ct">Madeni Yote</div><div id="a-dash-deni"></div></div>
+        </div>
+      </section>
+      <!-- A: MAUZO -->
+      <section class="pg" id="a-mauzo">
+        <div class="ph ph-row"><div><h2>Mauzo</h2><p>Rekodi zote</p></div>
+          <div class="fr">
+            <select id="a-mz-seller" onchange="aRenderMauzo()" style="padding:6px 10px;border:1px solid var(--border);border-radius:var(--rs);font-size:12px;background:var(--bg)"></select>
+            <select id="a-mz-date" onchange="aRenderMauzo()" style="padding:6px 10px;border:1px solid var(--border);border-radius:var(--rs);font-size:12px;background:var(--bg)">
+              <option value="leo">Leo</option><option value="wiki">Wiki</option><option value="mwezi" selected>Mwezi</option><option value="zote">Zote</option>
+            </select>
+          </div>
+        </div>
+        <div class="metrics m3">
+          <div class="mc"><div class="ml">Mapato</div><div class="mv" id="a-mz-mapato">Tsh 0</div></div>
+          <div class="mc"><div class="ml">Pkt</div><div class="mv" id="a-mz-pkt">0</div></div>
+          <div class="mc"><div class="ml">Mkopo</div><div class="mv" id="a-mz-mkopo" style="color:#9B2335">Tsh 0</div></div>
+        </div>
+        <div class="card">
+          <div class="tw"><table>
+            <thead><tr><th>Tarehe</th><th>Wakati</th><th>Bidhaa</th><th>Pkt</th><th>Jumla</th><th>Mteja</th><th>Seller</th><th>Malipo</th></tr></thead>
+            <tbody id="a-mz-tbody"></tbody>
+          </table></div>
+          <div class="pag"><div class="pag-info" id="a-mz-info"></div><div class="pag-btns" id="a-mz-btns"></div></div>
+        </div>
+      </section>
+      <!-- A: UZALISHAJI -->
+      <section class="pg" id="a-uzalishaji">
+        <div class="ph ph-row"><div><h2>Uzalishaji</h2></div>
+          <select id="a-uz-date" onchange="aRenderUz()" style="padding:6px 10px;border:1px solid var(--border);border-radius:var(--rs);font-size:12px;background:var(--bg)">
+            <option value="leo">Leo</option><option value="wiki">Wiki</option><option value="mwezi" selected>Mwezi</option><option value="zote">Zote</option>
+          </select>
+        </div>
+
+        <!-- CLOSING BALANCES ZINAZOSUBIRI UTHIBITISHO -->
+        <div class="card mb" id="a-pending-wrap">
+          <div class="ct fb">
+            <span style="color:var(--amber)">⏳ Closing Balances Zinazosubiri Uthibitisho</span>
+            <span id="a-pending-count" class="badge bg-a">0</span>
+          </div>
+          <div id="a-pending-list"><div class="empty">Hakuna closing inayosubiri</div></div>
+        </div>
+
+        <div class="metrics m3">
+          <div class="mc"><div class="ml">Pkt zilizozalishwa</div><div class="mv" id="a-uz-pkt">0</div></div>
+          <div class="mc"><div class="ml">Waste</div><div class="mv" id="a-uz-waste" style="color:#9B2335">0</div></div>
+          <div class="mc"><div class="ml">Batches</div><div class="mv" id="a-uz-batches">0</div></div>
+        </div>
+        <div class="card">
+          <div class="ct">Rekodi za Uzalishaji</div>
+          <div class="tw"><table>
+            <thead><tr><th>Tarehe</th><th>Wakati</th><th>Bidhaa</th><th>Pkt</th><th>Waste</th><th>Counter</th><th>Maelezo</th><th></th></tr></thead>
+            <tbody id="a-uz-tbody"></tbody>
+          </table></div>
+          <div class="pag"><div class="pag-info" id="a-uz-info"></div><div class="pag-btns" id="a-uz-btns"></div></div>
+        </div>
+      </section>
+      <!-- A: WATEJA -->
+      <section class="pg" id="a-wateja">
+        <div class="ph"><h2>Wateja &amp; Mkopo</h2><p>Madeni yote — nani alikopa kwa seller gani, akilipa alilipa kwa nani</p></div>
+        <div class="metrics">
+          <div class="mc"><div class="ml">Jumla wateja</div><div class="mv" id="a-wt-total">0</div></div>
+          <div class="mc"><div class="ml">Wenye deni</div><div class="mv" id="a-wt-deni-c">0</div></div>
+          <div class="mc"><div class="ml">Jumla deni</div><div class="mv" id="a-wt-deni-t" style="color:#9B2335">Tsh 0</div></div>
+          <div class="mc"><div class="ml">Imelipwa (mwezi)</div><div class="mv" id="a-wt-lipa-t" style="color:#2D6A4F">Tsh 0</div></div>
+        </div>
+        <div class="card mb">
+          <div class="ct fb">
+            <span>⚠️ Madeni Sugu (zaidi ya siku 30)</span>
+            <span id="a-wt-sugu-count" class="badge bg-r">0</span>
+          </div>
+          <div id="a-wt-sugu-list"><div class="empty">Hakuna madeni sugu</div></div>
+        </div>
+        <div class="card mb">
+          <div class="ct">Orodha ya Wateja</div>
+          <div class="tw"><table>
+            <thead><tr><th>Mteja</th><th>Simu</th><th>Jumla Deni</th><th>Alikopa kwa</th><th>Mwisho Kununua</th><th>Jumla Manunuzi</th></tr></thead>
+            <tbody id="a-wt-tbody"></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <div class="ct">Historia ya Mkopo &amp; Malipo</div>
+          <div class="tw"><table>
+            <thead><tr><th>Tarehe</th><th>Mteja</th><th>Aina</th><th>Kiasi</th><th>Seller (Mkopo)</th><th>Aliyepokea Malipo</th></tr></thead>
+            <tbody id="a-wt-hist"></tbody>
+          </table></div>
+          <div class="pag"><div class="pag-info" id="a-mk-info"></div><div class="pag-btns" id="a-mk-btns"></div></div>
+        </div>
+      </section>
+      <!-- A: MATUMIZI -->
+      <section class="pg" id="a-matumizi">
+        <div class="ph ph-row"><div><h2>Matumizi</h2></div>
+          <button class="btn btn-p" onclick="openMo('mo-a-gh')">+ Ingiza Gharama</button>
+        </div>
+        <div class="metrics m2">
+          <div class="mc"><div class="ml">Matumizi mwezi</div><div class="mv" id="a-mt-mwezi">Tsh 0</div></div>
+          <div class="mc"><div class="ml">Matumizi leo</div><div class="mv" id="a-mt-leo">Tsh 0</div></div>
+        </div>
+        <div class="card">
+          <div class="ct fb"><span>Rekodi</span>
+            <select id="a-mt-filter" onchange="aRenderMatumizi()" style="padding:6px 10px;border:1px solid var(--border);border-radius:var(--rs);font-size:12px;background:var(--bg)">
+              <option value="leo">Leo</option><option value="wiki">Wiki</option><option value="mwezi" selected>Mwezi</option><option value="zote">Zote</option>
+            </select>
+          </div>
+          <div class="tw"><table>
+            <thead><tr><th>Tarehe</th><th>Aina</th><th>Maelezo</th><th>Kiasi</th><th></th></tr></thead>
+            <tbody id="a-mt-tbody"></tbody>
+          </table></div>
+        </div>
+      </section>
+      <!-- A: RIPOTI -->
+      <section class="pg" id="a-ripoti">
+        <div class="ph ph-row"><div><h2>Ripoti</h2></div>
+          <select id="a-rp-period" onchange="aRenderRipoti()" style="padding:8px 12px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;background:var(--bg)">
+            <option value="leo">Leo</option><option value="wiki">Wiki hii</option><option value="mwezi" selected>Mwezi huu</option>
+          </select>
+        </div>
+        <div class="metrics">
+          <div class="mc"><div class="ml">Mapato</div><div class="mv" id="a-rp-mapato">Tsh 0</div></div>
+          <div class="mc"><div class="ml">Matumizi</div><div class="mv" id="a-rp-matumizi">Tsh 0</div></div>
+          <div class="mc"><div class="ml">Faida</div><div class="mv" id="a-rp-faida">Tsh 0</div></div>
+          <div class="mc"><div class="ml">Mkopo</div><div class="mv" id="a-rp-mkopo" style="color:#9B2335">Tsh 0</div></div>
+        </div>
+        <div class="row2">
+          <div class="card"><div class="ct">Mauzo kwa Bidhaa</div><div id="a-rp-bidhaa"></div></div>
+          <div class="card"><div class="ct">Mauzo kwa Seller</div><div id="a-rp-sellers"></div></div>
+        </div>
+        <div class="card">
+          <div class="ct">Uzalishaji vs Mauzo</div>
+          <div class="tw"><table>
+            <thead><tr><th>Bidhaa</th><th>Zilizozalishwa</th><th>Zilizouzwa</th><th>Tofauti</th><th>Upotevu %</th></tr></thead>
+            <tbody id="a-rp-tofauti"></tbody>
+          </table></div>
+        </div>
+      </section>
+      <!-- A: ANALYTICS -->
+      <section class="pg" id="a-analytics">
+        <div class="ph ph-row">
+          <div><h2>Analytics</h2><p>Uchambuzi wa bidhaa, wateja na mauzo</p></div>
+          <select id="an-period" onchange="aRenderAnalytics()" style="padding:8px 12px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;background:var(--bg)">
+            <option value="wiki">Wiki hii</option>
+            <option value="mwezi" selected>Mwezi huu</option>
+            <option value="zote">Wakati wote</option>
+          </select>
+        </div>
+
+        <!-- BIDHAA ANALYTICS -->
+        <div class="card mb">
+          <div class="ct">Bidhaa — Mauzo na Ushindani</div>
+          <div id="an-prod-chart" style="margin-bottom:16px"></div>
+          <div class="tw"><table>
+            <thead><tr><th>Nafasi</th><th>Bidhaa</th><th>Pkt Zilizouzwa</th><th>Mapato</th><th>% ya Jumla</th><th>Wastani/siku</th></tr></thead>
+            <tbody id="an-prod-tbody"></tbody>
+          </table></div>
+        </div>
+
+        <!-- WATEJA ANALYTICS -->
+        <div class="card mb">
+          <div class="ct">Wateja Wanaonunua Zaidi (Top Buyers)</div>
+          <div class="tw"><table>
+            <thead><tr><th>Nafasi</th><th>Mteja</th><th>Jumla Manunuzi</th><th>Jumla Pkt</th><th>Orders</th><th>Bidhaa Inayopendwa</th><th>Deni</th></tr></thead>
+            <tbody id="an-cust-tbody"></tbody>
+          </table></div>
+        </div>
+
+        <!-- SELLER ANALYTICS -->
+        <div class="card">
+          <div class="ct">Utendaji wa Sellers</div>
+          <div class="tw"><table>
+            <thead><tr><th>Seller</th><th>Mapato</th><th>Pkt Zilizouzwa</th><th>Orders</th><th>Wastani/order</th><th>Mkopo</th></tr></thead>
+            <tbody id="an-seller-tbody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- A: INVOICE -->
+      <section class="pg" id="a-invoice">
+        <div class="ph ph-row">
+          <div><h2>Invoice &amp; Print</h2><p>Tengeneza invoice za professional</p></div>
+        </div>
+        <div class="row2">
+          <!-- Invoice generator -->
+          <div class="card">
+            <div class="ct">🧾 Tengeneza Invoice</div>
+            <div class="g2" style="margin-bottom:12px">
+              <div class="fg"><label>Mteja</label><select id="inv-mteja" onchange="invMtejaChanged()"></select></div>
+              <div class="fg"><label>Nambari ya Invoice</label><input type="text" id="inv-no" placeholder="INV-0001"></div>
+            </div>
+            <div class="g2" style="margin-bottom:12px">
+              <div class="fg"><label>Tarehe</label><input type="date" id="inv-date"></div>
+              <div class="fg"><label>Due Date (hiari)</label><input type="date" id="inv-due"></div>
+            </div>
+            <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">Bidhaa</div>
+            <div id="inv-items-list" style="margin-bottom:10px"></div>
+            <button class="btn btn-s btn-sm" onclick="invAddItem()" style="margin-bottom:14px">+ Ongeza Bidhaa</button>
+            <div style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:12px">
+              <div class="g2">
+                <div class="fg"><label>Punguzo (%)</label><input type="number" id="inv-disc" value="0" min="0" max="100" oninput="invCalcTotals()"></div>
+                <div class="fg"><label>VAT / Ushuru (%)</label><input type="number" id="inv-tax" value="0" min="0" max="100" oninput="invCalcTotals()"></div>
+              </div>
+            </div>
+            <div style="background:var(--bg2);border-radius:var(--rs);padding:12px;margin-bottom:12px">
+              <div class="fb" style="margin-bottom:5px"><span style="font-size:13px;color:var(--text2)">Subtotal:</span><span id="inv-subtotal" style="font-size:13px">Tsh 0</span></div>
+              <div class="fb" style="margin-bottom:5px"><span style="font-size:13px;color:var(--green)">Punguzo:</span><span id="inv-disc-amt" style="font-size:13px;color:var(--green)">Tsh 0</span></div>
+              <div class="fb" style="margin-bottom:5px"><span style="font-size:13px;color:var(--text2)">VAT:</span><span id="inv-tax-amt" style="font-size:13px">Tsh 0</span></div>
+              <div class="fb" style="padding-top:8px;border-top:1.5px solid var(--border)"><span style="font-size:15px;font-weight:700">JUMLA:</span><strong id="inv-total" style="font-size:18px;color:var(--accent)">Tsh 0</strong></div>
+            </div>
+            <div class="fg" style="margin-bottom:12px">
+              <label>Kiasi Kilicholipwa (Tsh)</label>
+              <input type="number" id="inv-paid" value="0" min="0" oninput="invCalcTotals()">
+            </div>
+            <div class="fb" style="background:var(--rbg);padding:10px 14px;border-radius:var(--rs);margin-bottom:14px">
+              <span style="font-size:13px;color:var(--rtext);font-weight:600">Deni Baki (Amount Due):</span>
+              <strong id="inv-due-amt" style="color:var(--red);font-size:16px">Tsh 0</strong>
+            </div>
+            <button class="btn btn-p btn-full" style="padding:12px" onclick="printInvoice()">🖨️ Chapisha Invoice</button>
+          </div>
+
+          <!-- Print reports -->
+          <div class="card">
+            <div class="ct">📑 Ripoti za Kuchapisha</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="border:1px solid var(--border);border-radius:var(--rs);padding:14px">
+                <div style="font-weight:600;margin-bottom:3px">Ripoti ya Mauzo ya Siku</div>
+                <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Mauzo yote kwa sellers wote</div>
+                <div class="fg" style="margin-bottom:8px"><label>Tarehe</label><input type="date" id="pr-day-date"></div>
+                <button class="btn btn-s btn-sm btn-full" onclick="printDayReport()">🖨️ Chapisha</button>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:var(--rs);padding:14px">
+                <div style="font-weight:600;margin-bottom:3px">Ripoti ya Uzalishaji</div>
+                <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Batches na waste ya siku</div>
+                <div class="fg" style="margin-bottom:8px"><label>Tarehe</label><input type="date" id="pr-prod-date"></div>
+                <button class="btn btn-s btn-sm btn-full" onclick="printProdReport()">🖨️ Chapisha</button>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:var(--rs);padding:14px">
+                <div style="font-weight:600;margin-bottom:3px">Orodha ya Madeni Yote</div>
+                <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Wateja wote wenye deni</div>
+                <button class="btn btn-s btn-sm btn-full" onclick="printDeniReport()">🖨️ Chapisha</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A: BIDHAA -->
+      <section class="pg" id="a-bidhaa">
+        <div class="ph ph-row"><div><h2>Bidhaa</h2></div>
+          <button class="btn btn-p" onclick="openMo('mo-a-bd');aLoadBd()">+ Bidhaa Mpya</button>
+        </div>
+        <div class="card">
+          <div class="tw"><table>
+            <thead><tr><th>Jina</th><th>Bei Rejareja</th><th>Bei Jumla</th><th></th></tr></thead>
+            <tbody id="a-bd-tbody"></tbody>
+          </table></div>
+        </div>
+      </section>
+      <!-- A: WATUMIAJI -->
+      <section class="pg" id="a-watumiaji">
+        <div class="ph ph-row"><div><h2>Watumiaji</h2></div>
+          <button class="btn btn-p" onclick="openMo('mo-a-usr');aClearUsr()">+ Mtumiaji Mpya</button>
+        </div>
+        <div class="card">
+          <div class="tw"><table>
+            <thead><tr><th>Jina</th><th>Username</th><th>Role</th><th>Hali</th><th></th></tr></thead>
+            <tbody id="a-usr-tbody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- A: SETTINGS -->
+      <section class="pg" id="a-settings">
+        <div class="ph"><h2>Mipangilio</h2><p>Taarifa za bakery, invoice na mfumo</p></div>
+        <div class="row2">
+          <div class="card mb">
+            <div class="ct">🏪 Taarifa za Bakery</div>
+            <div class="alert al-b" style="margin-bottom:14px">Taarifa hizi zitatumika kwenye invoice na ripoti zote za kuchapisha.</div>
+            <div class="g2">
+              <div class="fg"><label>Jina la Bakery</label><input type="text" id="set-name" placeholder="Tamu Bakery"></div>
+              <div class="fg"><label>Simu</label><input type="tel" id="set-phone" placeholder="0712 345 678"></div>
+            </div>
+            <div class="fg" style="margin-top:12px"><label>Anwani / Mtaa</label><input type="text" id="set-address" placeholder="Sinza, Dar es Salaam"></div>
+            <div class="g2" style="margin-top:12px">
+              <div class="fg"><label>Email (hiari)</label><input type="email" id="set-email" placeholder="bakery@example.com"></div>
+              <div class="fg"><label>TIN / Namba ya Kodi</label><input type="text" id="set-tin" placeholder="000-000-000"></div>
+            </div>
+            <div class="fg" style="margin-top:12px;margin-bottom:16px"><label>Ujumbe wa Mwisho wa Invoice</label><input type="text" id="set-footer" placeholder="Asante kwa kununua! Karibuni tena."></div>
+            <div class="g2" style="margin-bottom:16px">
+              <div class="fg"><label>VAT / Ushuru (%)</label><input type="number" id="set-tax" placeholder="0" min="0" max="100" value="0"></div>
+              <div class="fg"><label>Sarafu</label>
+                <select id="set-currency">
+                  <option value="Tsh">Tsh — Shilingi ya Tanzania</option>
+                  <option value="USD">USD — Dola ya Marekani</option>
+                  <option value="KES">KES — Shilingi ya Kenya</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-p btn-full" style="padding:12px" onclick="saveSettings()"><span class="btn-txt">Hifadhi Mipangilio</span></button>
+          </div>
+          <div class="card">
+            <div class="ct">👁 Hakikisho la Invoice Header</div>
+            <div style="border:1.5px solid var(--border);border-radius:var(--r);padding:18px;background:var(--bg2)">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid var(--accent)">
+                <div>
+                  <div style="font-size:18px;font-weight:700;color:var(--accent)" id="prev-name">Bakery Yako</div>
+                  <div style="font-size:12px;color:var(--text3);margin-top:3px" id="prev-address">Anwani yako</div>
+                  <div style="font-size:12px;color:var(--text3)" id="prev-phone">Simu yako</div>
+                  <div style="font-size:12px;color:var(--text3)" id="prev-tin"></div>
+                </div>
+                <div style="text-align:right;font-size:12px;color:var(--text2)">
+                  <div style="font-weight:700;font-size:15px">INVOICE</div>
+                  <div>INV-0001</div>
+                  <div id="prev-date" style="color:var(--text3)"></div>
+                </div>
+              </div>
+              <div style="font-size:11px;color:var(--text3);font-style:italic;margin-top:10px" id="prev-footer">Asante kwa kununua!</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+    <div class="mob-items">
+      <div class="mob-item on" data-apg="a-dashboard"><div class="mob-ic-bg"><span class="mob-ic">📊</span></div><span>Home</span></div>
+      <div class="mob-item" data-apg="a-mauzo"><div class="mob-ic-bg"><span class="mob-ic">🛒</span></div><span>Mauzo</span></div>
+      <div class="mob-item" data-apg="a-analytics"><div class="mob-ic-bg"><span class="mob-ic">📈</span></div><span>Analytics</span></div>
+      <div class="mob-item" data-apg="a-invoice"><div class="mob-ic-bg"><span class="mob-ic">🧾</span></div><span>Invoice</span></div>
+      <div class="mob-item" data-apg="a-settings"><div class="mob-ic-bg"><span class="mob-ic">⚙️</span></div><span>Settings</span></div>
+      <div class="mob-item" onclick="doLogout()" style="color:rgba(255,120,120,.75)"><div class="mob-ic-bg"><span class="mob-ic">↩</span></div><span>Toka</span></div>
+    </div>
+  </nav>
+</div>
+
+<!-- ══ MODALS ══ -->
+<div class="mo" id="mo-s-mteja"><div class="md">
+  <div class="mt">Ongeza Mteja</div>
+  <div class="g2">
+    <div class="fg"><label>Jina</label><input type="text" id="s-mt-jina" placeholder="Jina la mteja"></div>
+    <div class="fg"><label>Simu</label><input type="tel" id="s-mt-simu" placeholder="0712 345 678"></div>
+  </div>
+  <div class="ma"><button class="btn btn-s" onclick="closeMo('mo-s-mteja')">Funga</button><button class="btn btn-p" onclick="sSaveMteja()">Hifadhi</button></div>
+</div></div>
+
+<div class="mo" id="mo-s-lipa"><div class="md">
+  <div class="mt">Lipa Deni</div>
+  <div class="alert al-b" id="s-lipa-info"></div>
+  <div class="fg" style="margin-bottom:14px"><label>Kiasi (Tsh)</label><input type="number" id="s-lipa-kiasi" placeholder="0"></div>
+  <input type="hidden" id="s-lipa-wid">
+  <div class="ma"><button class="btn btn-s" onclick="closeMo('mo-s-lipa')">Funga</button><button class="btn btn-p" onclick="sSaveLipa()">Thibitisha</button></div>
+</div></div>
+
+<div class="mo" id="mo-a-gh"><div class="md">
+  <div class="mt">Ingiza Gharama</div>
+  <div class="g2">
+    <div class="fg"><label>Aina</label>
+      <select id="a-gh-aina">
+        <option value="nishati">Nishati</option><option value="malighafi">Malighafi</option>
+        <option value="wafanyakazi">Wafanyakazi</option><option value="vifungashio">Vifungashio</option>
+        <option value="usafiri">Usafiri</option><option value="matengenezo">Matengenezo</option><option value="nyingine">Nyingine</option>
+      </select>
+    </div>
+    <div class="fg"><label>Kiasi (Tsh)</label><input type="number" id="a-gh-kiasi" placeholder="0"></div>
+  </div>
+  <div class="fg" style="margin-top:14px"><label>Maelezo</label><input type="text" id="a-gh-maelezo" placeholder="Mfano: Dizeli lita 50"></div>
+  <div class="ma"><button class="btn btn-s" onclick="closeMo('mo-a-gh')">Funga</button><button class="btn btn-p" onclick="aSaveGh()">Hifadhi</button></div>
+</div></div>
+
+<div class="mo" id="mo-a-bd"><div class="md">
+  <div class="mt" id="a-bd-title">Bidhaa Mpya</div>
+  <input type="hidden" id="a-bd-eid">
+  <div class="g2">
+    <div class="fg"><label>Jina</label><input type="text" id="a-bd-name" placeholder="Jina la bidhaa"></div>
+    <div class="fg"><label>Bei Rejareja (Tsh)</label><input type="number" id="a-bd-bei" placeholder="600"></div>
+  </div>
+  <div class="g2" style="margin-top:14px">
+    <div class="fg"><label>Bei Jumla (Tsh)</label><input type="number" id="a-bd-bjumla" placeholder="550"></div>
+    <div class="fg"><label>Rangi (hex)</label><input type="text" id="a-bd-rangi" placeholder="#2D6A4F"></div>
+  </div>
+  <div class="ma"><button class="btn btn-s" onclick="closeMo('mo-a-bd')">Funga</button><button class="btn btn-p" onclick="aSaveBd()">Hifadhi</button></div>
+</div></div>
+
+<div class="mo" id="mo-a-usr"><div class="md">
+  <div class="mt" id="a-usr-title">Mtumiaji Mpya</div>
+  <input type="hidden" id="a-usr-eid">
+  <div class="g2">
+    <div class="fg"><label>Jina</label><input type="text" id="a-usr-name" placeholder="Jina kamili"></div>
+    <div class="fg"><label>Username</label><input type="text" id="a-usr-uname" placeholder="username"></div>
+  </div>
+  <div class="g3" style="margin-top:14px">
+    <div class="fg"><label>Password</label><input type="password" id="a-usr-pass" placeholder="Password"></div>
+    <div class="fg"><label>Role</label>
+      <select id="a-usr-role"><option value="seller">Seller</option><option value="counter">Counter</option><option value="admin">Admin</option></select>
+    </div>
+    <div class="fg"><label>Hali</label>
+      <select id="a-usr-active"><option value="true">Amewezeshwa</option><option value="false">Amezuiwa</option></select>
+    </div>
+  </div>
+  <div class="ma"><button class="btn btn-s" onclick="closeMo('mo-a-usr')">Funga</button><button class="btn btn-p" onclick="aSaveUsr()">Hifadhi</button></div>
+</div></div>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════ -->
+
+<script>
+// ══════════════════════════════════════════════════════
+// CONFIGURATION — weka URL yako hapa baada ya deploy
+// ══════════════════════════════════════════════════════
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwsB4sHUYU5KLJmQ31_6cDUupIbtw2ay5leKefR-bE17rClKTuEcaV0rfE7YF42VEWR/exec';
+// Mfano: 'https://script.google.com/macros/s/AKfy.../exec'
+
+// ── DB — Google Sheets + localStorage cache ───────────
+// Cache inatumika kwa kasi — data inasomwa kutoka Sheets
+// na kuhifadhiwa locally. Mabadiliko yanaenda Sheets mara moja.
+
+const CACHE = {
+  get:(k)=>{try{return JSON.parse(localStorage.getItem('bk_'+k))||[]}catch{return[]}},
+  set:(k,v)=>localStorage.setItem('bk_'+k,JSON.stringify(v)),
+  obj:(k,d={})=>{try{return JSON.parse(localStorage.getItem('bk_'+k))||d}catch{return d}},
+  sObj:(k,v)=>localStorage.setItem('bk_'+k,JSON.stringify(v)),
+};
+
+// Table name map: DB key → Sheets sheet name
+const TABLE={
+  users:'Users',products:'Products',batches:'Batches',
+  mauzo:'Mauzo',wateja:'Wateja',payments:'Payments',
+  handovers:'Handovers',gharama:'Gharama',
+};
+const OBJ_TABLE={opening_balance:'OpeningBalance'};
+
+// Flag — ikiwa true tumia localStorage tu (offline/setup)
+let USE_LOCAL = !SCRIPT_URL || SCRIPT_URL.includes('WEKA_URL') || SCRIPT_URL.length < 50;
+
+async function apiCall(params){
+  if(USE_LOCAL) return null;
+  try{
+    // Use GET with URL-encoded params to avoid CORS preflight issues
+    // Apps Script handles both GET and POST
+    const url = new URL(SCRIPT_URL);
+    url.searchParams.set('action', params.action);
+    if(params.table) url.searchParams.set('table', params.table);
+    if(params.id)    url.searchParams.set('id', params.id);
+    // For data payloads use POST
+    if(params.data || params.action === 'bulkSet' || params.action === 'upsert' || params.action === 'setObj'){
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'cors',
+        headers: {'Content-Type': 'text/plain'}, // avoid preflight
+        body: JSON.stringify(params),
+      });
+      const j = await res.json();
+      if(!j.ok) throw new Error(j.error);
+      return j.data;
+    } else {
+      // Read-only — use GET (no CORS preflight)
+      const res = await fetch(url.toString(), {method:'GET', mode:'cors'});
+      const j = await res.json();
+      if(!j.ok) throw new Error(j.error);
+      return j.data;
+    }
+  } catch(e){
+    console.warn('Sheets API error:', e.message);
+    return null;
+  }
+}
+
+const DB={
+  // Read list (from cache, refresh in background)
+  get:(k)=>CACHE.get(k),
+
+  // Write + sync to Sheets
+  set:(k,v)=>{
+    CACHE.set(k,v);
+    if(!USE_LOCAL&&TABLE[k]){
+      apiCall({action:'bulkSet',table:TABLE[k],data:v});
+    }
+  },
+
+  // Upsert single record
+  upsert:(k,record)=>{
+    const list=CACHE.get(k);
+    const idx=list.findIndex(x=>x.id===record.id);
+    if(idx>=0) list[idx]=record; else list.push(record);
+    CACHE.set(k,list);
+    if(!USE_LOCAL&&TABLE[k]){
+      apiCall({action:'upsert',table:TABLE[k],data:record});
+    }
+  },
+
+  // Delete single record
+  del:(k,id)=>{
+    const list=CACHE.get(k).filter(x=>x.id!==id);
+    CACHE.set(k,list);
+    if(!USE_LOCAL&&TABLE[k]){
+      apiCall({action:'delete',table:TABLE[k],id});
+    }
+  },
+
+  // Read object (key-value)
+  obj:(k,d={})=>CACHE.obj(k,d),
+
+  // Write object
+  sObj:(k,v)=>{
+    CACHE.sObj(k,v);
+    if(!USE_LOCAL&&OBJ_TABLE[k]){
+      apiCall({action:'setObj',table:OBJ_TABLE[k],data:v});
+    }
+  },
+
+  // Pull fresh data from Sheets into cache
+  async sync(keys){
+    if(USE_LOCAL) return;
+    showSyncBadge(true);
+    try{
+      for(const k of keys){
+        if(TABLE[k]){
+          const data=await apiCall({action:'getAll',table:TABLE[k]});
+          if(data){
+            // normalize every record before caching
+            const normalized=data.map(r=>normRecord(k,r));
+            CACHE.set(k,normalized);
+          }
+        } else if(OBJ_TABLE[k]){
+          const data=await apiCall({action:'getObj',table:OBJ_TABLE[k]});
+          if(data) CACHE.sObj(k,data);
+        }
+      }
+    } finally { showSyncBadge(false); }
+  },
+
+  // Pull ALL tables
+  async syncAll(){
+    await this.sync([...Object.keys(TABLE),'opening_balance']);
+  }
+};
+
+function showSyncBadge(loading){
+  let el=document.getElementById('_sync');
+  if(!el) return;
+  if(loading){
+    el.innerHTML='<span class="spin-sm"></span><span>Inasync...</span>';
+    el.style.background='var(--blue)';el.style.color='#fff';
+  } else {
+    el.innerHTML='<span>✓</span><span>Imesync</span>';
+    el.style.background='var(--green)';el.style.color='#fff';
+  }
+  el.style.display='flex';
+  if(!loading) setTimeout(()=>el.style.display='none',2000);
+}
+function showLoader(show){
+  const el=document.getElementById('_loader');
+  if(!el) return;
+  if(show){el.style.opacity='1';el.style.pointerEvents='all'}
+  else{el.style.opacity='0';el.style.pointerEvents='none'}
+}
+
+// ── BUTTON LOADING STATE ──────────────────────────────
+function setBtnLoad(btn, loading, txt=''){
+  if(!btn) return;
+  if(loading){
+    btn.dataset.origTxt = btn.innerHTML;
+    btn.innerHTML = `<span class="btn-txt" style="opacity:0">${btn.textContent}</span>`;
+    btn.classList.add('loading');
+    btn.disabled = true;
+  } else {
+    btn.innerHTML = btn.dataset.origTxt || txt || btn.innerHTML;
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function today(){return new Date().toISOString().slice(0,10)}
+function ntime(){return new Date().toLocaleTimeString('sw-TZ',{hour:'2-digit',minute:'2-digit'})}
+
+// Normalize date/time values from Google Sheets
+// Sheets returns Date objects or ISO strings — convert all to simple strings
+function normDate(v){
+  if(!v) return '';
+  if(v instanceof Date) return v.toISOString().slice(0,10);
+  if(typeof v==='string'){
+    // already YYYY-MM-DD
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    // ISO string like 2025-03-22T...
+    if(v.includes('T')) return v.slice(0,10);
+    // Sheets serial number as string
+    if(/^\d{4,5}$/.test(v)) return sheetsSerialToDate(Number(v));
+  }
+  if(typeof v==='number') return sheetsSerialToDate(v);
+  return String(v).slice(0,10);
+}
+
+function normTime(v){
+  if(!v) return '';
+  if(v instanceof Date){
+    return v.toLocaleTimeString('sw-TZ',{hour:'2-digit',minute:'2-digit'});
+  }
+  if(typeof v==='string'){
+    // already HH:MM
+    if(/^\d{2}:\d{2}/.test(v)) return v.slice(0,5);
+    // ISO string 1899-12-30T20:58:44.000Z — extract time
+    if(v.includes('T')){
+      const d=new Date(v);
+      return d.toLocaleTimeString('sw-TZ',{hour:'2-digit',minute:'2-digit'});
+    }
+  }
+  if(typeof v==='number'){
+    // Sheets time fraction (0.5 = 12:00)
+    const totalMin=Math.round(v*24*60);
+    const h=Math.floor(totalMin/60)%24;
+    const m=totalMin%60;
+    return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+  }
+  return String(v);
+}
+
+function sheetsSerialToDate(serial){
+  // Sheets epoch: Dec 30, 1899
+  const d=new Date((serial-25569)*86400*1000);
+  return d.toISOString().slice(0,10);
+}
+
+function normBool(v){
+  if(typeof v==='boolean') return v;
+  if(v==='TRUE'||v==='true'||v===1||v==='1') return true;
+  if(v==='FALSE'||v==='false'||v===0||v==='0'||v==='') return false;
+  return Boolean(v);
+}
+
+function normNum(v){
+  const n=Number(v);
+  return isNaN(n)?0:n;
+}
+
+// Normalize a record from Sheets based on its table
+function normRecord(table, rec){
+  if(!rec) return rec;
+  const r={...rec};
+  // date fields
+  if(r.date!==undefined) r.date=normDate(r.date);
+  if(r.confirmed_date!==undefined) r.confirmed_date=normDate(r.confirmed_date);
+  // time fields
+  if(r.time!==undefined) r.time=normTime(r.time);
+  if(r.confirmed_at!==undefined) r.confirmed_at=normTime(r.confirmed_at);
+  // boolean fields
+  ['active','mkopo','confirmed','rejected'].forEach(k=>{if(r[k]!==undefined) r[k]=normBool(r[k])});
+  // number fields
+  ['bei','bei_jumla','pkt','waste','jumla','kiasi','mkopo_kiasi','lililoLipwa'].forEach(k=>{if(r[k]!==undefined) r[k]=normNum(r[k])});
+  // JSON object fields (Sheets stores as string)
+  ['items','deni_kwa_seller','historia'].forEach(k=>{
+    if(r[k]!==undefined&&typeof r[k]==='string'&&r[k]){
+      try{r[k]=JSON.parse(r[k])}catch(_){r[k]=k==='historia'?[]:{}}
+    }
+    if(r[k]===undefined||r[k]==='') r[k]=k==='historia'?[]:{};
+  });
+  return r;
+}
+
+function fdate(d){
+  const s=normDate(d);
+  if(!s) return '—';
+  return new Date(s+'T00:00:00').toLocaleDateString('sw-TZ',{day:'2-digit',month:'short',year:'numeric'});
+}
+function fn(n){return Number(n||0).toLocaleString('en-TZ')}
+function ft(n){return 'Tsh '+fn(n)}
+
+// ── USERS ─────────────────────────────────────────────
+function getUsers(){
+  const s=DB.get('users');
+  if(s.length) return s;
+  return[
+    {id:'admin1',name:'Admin',username:'admin',password:'admin123',role:'admin',active:true},
+    {id:'sel1',name:'Amina',username:'amina',password:'seller1',role:'seller',active:true},
+    {id:'ctr1',name:'John',username:'john',password:'counter1',role:'counter',active:true},
+  ];
+}
+
+// ── PRODUCTS ──────────────────────────────────────────
+function getProducts(){
+  const s=DB.get('products');
+  if(s.length) return s;
+  return[
+    {id:'maandazi',name:'Maandazi',bei:800,bei_jumla:700,rangi:'#92400E'},
+    {id:'slesi',name:'Slesi',bei:600,bei_jumla:550,rangi:'#1A4F7A'},
+    {id:'choco',name:'Chocolate',bei:650,bei_jumla:600,rangi:'#4C1D95'},
+    {id:'mini',name:'Mini',bei:600,bei_jumla:550,rangi:'#2D6A4F'},
+    {id:'tosi',name:'Tosi',bei:600,bei_jumla:550,rangi:'#2D6A4F'},
+    {id:'nana',name:'Nana',bei:600,bei_jumla:550,rangi:'#2D6A4F'},
+  ];
+}
+
+// ── STOCK ─────────────────────────────────────────────
+function getStock(){
+  const stock={};
+  const prods=getProducts();
+  prods.forEach(p=>stock[p.id]=0);
+  const ob=DB.obj('opening_balance',{});
+  prods.forEach(p=>{stock[p.id]+=(ob[p.id]||0)});
+  DB.get('batches').forEach(b=>{
+    if(stock[b.pid]!==undefined) stock[b.pid]+=Number(b.pkt||0)-Number(b.waste||0);
+  });
+  DB.get('mauzo').forEach(m=>{
+    if(stock[m.pid]!==undefined) stock[m.pid]-=Number(m.pkt||0);
+  });
+  prods.forEach(p=>{if(stock[p.id]<0)stock[p.id]=0});
+  return stock;
+}
+
+// ── AUTH ──────────────────────────────────────────────
+let ME=null;
+
+async function doLogin(){
+  const uname=document.getElementById('l-user').value.trim().toLowerCase();
+  const pass=document.getElementById('l-pass').value;
+  const err=document.getElementById('l-err');
+  const btn=document.getElementById('l-btn');
+  const btnTxt=document.getElementById('l-btn-text');
+  const btnSpin=document.getElementById('l-btn-spin');
+
+  if(!uname||!pass){err.textContent='Jaza username na password';return}
+  err.textContent='Inaingia...';
+  btnTxt.style.display='none';
+  btnSpin.style.display='inline-flex';
+  btn.disabled=true;
+
+  const resetBtn=()=>{
+    btnTxt.style.display='inline';
+    btnSpin.style.display='none';
+    btn.disabled=false;
+  };
+
+  try{
+    let user=getUsers().find(u=>u.username?.toLowerCase()===uname&&u.password===pass&&u.active!==false);
+    if(!user&&!USE_LOCAL){
+      await DB.sync(['users']);
+      user=getUsers().find(u=>u.username?.toLowerCase()===uname&&u.password===pass&&u.active!==false);
+    }
+    if(!user){
+      err.textContent='Username au password si sahihi';
+      resetBtn();
+      return;
+    }
+    ME=user;
+    CACHE.sObj('current_user',user);
+    await showView(user.role);
+    // reset after navigation in case user logs out and returns
+    resetBtn();
+  }catch(e){
+    err.textContent='Hitilafu — jaribu tena';
+    resetBtn();
+  }
+}
+
+function doLogout(){
+  ME=null;
+  CACHE.sObj('current_user',null);localStorage.removeItem('bk_current_user');
+  document.getElementById('l-user').value='';
+  document.getElementById('l-pass').value='';
+  document.getElementById('l-err').textContent='';
+  showView('login');
+}
+
+// ── VIEW ROUTER ───────────────────────────────────────
+async function showView(role){
+  document.querySelectorAll('.v').forEach(v=>v.classList.remove('on'));
+  const el=document.getElementById('v-'+role);
+  if(el) el.classList.add('on');
+
+  // Render immediately from cache — don't wait for sync
+  if(role==='counter'&&ME){
+    document.getElementById('c-sb-user').textContent=ME.name;
+    const av=document.getElementById('c-av');if(av) av.textContent=ME.name.slice(0,2).toUpperCase();
+    cRenderDash();
+    // Sync in background — refresh UI when done
+    if(!USE_LOCAL) DB.sync(['products','batches','handovers']).then(()=>cRenderDash());
+  } else if(role==='seller'&&ME){
+    document.getElementById('s-sb-user').textContent=ME.name;
+    const s_av=document.getElementById('s-av');if(s_av) s_av.textContent=ME.name.slice(0,2).toUpperCase();
+    sRenderDash();
+    if(!USE_LOCAL) DB.sync(['products','batches','mauzo','wateja','payments']).then(()=>sRenderDash());
+  } else if(role==='admin'&&ME){
+    document.getElementById('a-sb-user').textContent=ME.name;
+    const a_av=document.getElementById('a-av');if(a_av) a_av.textContent=ME.name.slice(0,2).toUpperCase();
+    aRenderDash();
+    if(!USE_LOCAL) DB.syncAll().then(()=>aRenderDash());
+  }
+}
+
+// ── TOAST ─────────────────────────────────────────────
+function toast(msg,t='ok'){
+  let el=document.getElementById('_t');
+  if(!el){el=document.createElement('div');el.id='_t';el.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:20px;font-size:13px;z-index:9999;display:none;white-space:nowrap';document.body.appendChild(el)}
+  el.textContent=msg;el.style.background=t==='err'?'#9B2335':'#1C1410';el.style.color='#fff';el.style.display='block';
+  clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2800);
+}
+
+// ── MODAL ─────────────────────────────────────────────
+function openMo(id){document.getElementById(id)?.classList.add('on')}
+function closeMo(id){document.getElementById(id)?.classList.remove('on')}
+
+
+// ── PAGE NAV — COUNTER ────────────────────────────────
+function cGoto(pg){
+  document.querySelectorAll('#v-counter .pg').forEach(p=>p.classList.remove('on'));
+  document.getElementById(pg)?.classList.add('on');
+  document.querySelectorAll('#v-counter .ni').forEach(n=>n.classList.toggle('on',n.dataset.c===pg));
+  document.querySelectorAll('#v-counter .mob-item').forEach(n=>n.classList.toggle('on',n.dataset.c===pg));
+  const renders={'c-dashboard':cRenderDash,'c-uzalishaji':cRenderUz,'c-opening':cRenderOpening,'c-historia':cRenderHistoria};
+  const syncs={'c-dashboard':['batches','handovers'],'c-uzalishaji':['products'],'c-opening':['handovers'],'c-historia':['batches']};
+  if(renders[pg]) renders[pg]();
+  if(!USE_LOCAL&&syncs[pg]) DB.sync(syncs[pg]).then(()=>renders[pg]&&renders[pg]());
+}
+
+// ── PAGE NAV — SELLER ─────────────────────────────────
+function sGoto(pg){
+  document.querySelectorAll('#v-seller .pg').forEach(p=>p.classList.remove('on'));
+  document.getElementById(pg)?.classList.add('on');
+  document.querySelectorAll('#v-seller .ni').forEach(n=>n.classList.toggle('on',n.dataset.s===pg));
+  document.querySelectorAll('#v-seller .mob-item').forEach(n=>n.classList.toggle('on',n.dataset.s===pg));
+  const renders={'s-dashboard':sRenderDash,'s-uza':sRenderUza,'s-historia':sRenderHistoria,'s-wateja':sRenderWateja};
+  const syncs={'s-dashboard':['mauzo','wateja'],'s-uza':['products','batches','mauzo'],'s-historia':['mauzo'],'s-wateja':['wateja','mauzo','payments']};
+  if(renders[pg]) renders[pg]();
+  if(!USE_LOCAL&&syncs[pg]) DB.sync(syncs[pg]).then(()=>renders[pg]&&renders[pg]());
+}
+
+// ── PAGE NAV — ADMIN ──────────────────────────────────
+function aGoto(pg){
+  document.querySelectorAll('#v-admin .pg').forEach(p=>p.classList.remove('on'));
+  document.getElementById(pg)?.classList.add('on');
+  document.querySelectorAll('#v-admin .ni').forEach(n=>n.classList.toggle('on',n.dataset.apg===pg));
+  document.querySelectorAll('#v-admin .mob-item[data-apg]').forEach(n=>n.classList.toggle('on',n.dataset.apg===pg));
+  const renders={
+    'a-dashboard':aRenderDash,'a-mauzo':aRenderMauzo,'a-uzalishaji':aRenderUz,
+    'a-wateja':aRenderWateja,'a-matumizi':aRenderMatumizi,'a-ripoti':aRenderRipoti,
+    'a-analytics':aRenderAnalytics,'a-invoice':aRenderInvoice,
+    'a-bidhaa':aRenderBidhaa,'a-watumiaji':aRenderWatumiaji,'a-settings':aRenderSettings
+  };
+  const syncs={
+    'a-dashboard':['mauzo','batches','handovers','wateja','gharama'],
+    'a-mauzo':['mauzo'],'a-uzalishaji':['batches','handovers'],
+    'a-wateja':['wateja','payments','mauzo'],'a-matumizi':['gharama'],
+    'a-ripoti':['mauzo','batches','gharama'],
+    'a-analytics':['mauzo','wateja','users'],
+    'a-invoice':['wateja','products'],
+    'a-bidhaa':['products'],'a-watumiaji':['users']
+  };
+  if(renders[pg]) renders[pg]();
+  if(!USE_LOCAL&&syncs[pg]) DB.sync(syncs[pg]).then(()=>renders[pg]&&renders[pg]());
+}
+
+
+// ── PAGINATION HELPER ─────────────────────────────────
+const PER=12;
+function paginate(data,page,infoId,btnsId,cbName){
+  const total=data.length,pages=Math.max(1,Math.ceil(total/PER));
+  const cur=Math.min(page,pages);
+  const slice=data.slice((cur-1)*PER,cur*PER);
+  const info=document.getElementById(infoId);
+  if(info) info.textContent=total===0?'Hakuna rekodi':`${(cur-1)*PER+1}–${Math.min(cur*PER,total)} ya ${total}`;
+  const btn=document.getElementById(btnsId);
+  if(btn){
+    let h=`<button class="pag-btn" onclick="${cbName}(Math.max(1,${cur}-1))" ${cur===1?'disabled':''}>&#8592;</button>`;
+    for(let i=1;i<=pages;i++){
+      if(pages<=6||i===1||i===pages||Math.abs(i-cur)<=1)
+        h+=`<button class="pag-btn${i===cur?' on':''}" onclick="${cbName}(${i})">${i}</button>`;
+      else if(Math.abs(i-cur)===2) h+=`<span style="padding:0 3px;color:var(--text3)">…</span>`;
+    }
+    h+=`<button class="pag-btn" onclick="${cbName}(Math.min(${pages},${cur}+1))" ${cur===pages?'disabled':''}>&#8594;</button>`;
+    btn.innerHTML=h;
+  }
+  return{slice,cur,pages};
+}
+
+function dateStart(f){
+  const n=new Date();
+  if(f==='leo') return today();
+  if(f==='wiki'){const d=new Date(n);d.setDate(d.getDate()-6);return d.toISOString().slice(0,10)}
+  if(f==='mwezi') return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-01';
+  return '2000-01-01';
+}
+
+function stockRow(p,s){
+  const v=s[p.id]||0;
+  return`<div class="fb" style="padding:6px 0;border-bottom:.5px solid var(--bg2)">
+    <span>${p.name}</span>
+    <span style="font-weight:600;color:${v===0?'#9B2335':v<20?'#92400E':'#2D6A4F'}">${fn(v)} pkt</span>
+  </div>`;
+}
+
+// ════════════════════════════════════════
+// COUNTER LOGIC
+// ════════════════════════════════════════
+function cRenderDash(){
+  document.getElementById('c-dash-date').textContent=new Date().toLocaleDateString('sw-TZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const batches=DB.get('batches'),my=batches.filter(b=>b.counter_id===ME?.id&&b.date===today());
+  const tp=my.reduce((s,b)=>s+Number(b.pkt||0),0);
+  const tw=my.reduce((s,b)=>s+Number(b.waste||0),0);
+  const pids=new Set(my.map(b=>b.pid));
+  document.getElementById('c-dm-pkt').textContent=fn(tp);
+  document.getElementById('c-dm-waste').textContent=fn(tw);
+  document.getElementById('c-dm-batches').textContent=my.length;
+  document.getElementById('c-dm-prods').textContent=pids.size;
+  const s=getStock(),prods=getProducts();
+  document.getElementById('c-dash-stock').innerHTML=prods.map(p=>stockRow(p,s)).join('');
+  document.getElementById('c-dash-batches').innerHTML=my.length?my.map(b=>`
+    <div class="fb" style="padding:7px 0;border-bottom:.5px solid var(--bg2)">
+      <div><strong>${b.name}</strong> <span style="font-size:11px;color:var(--text3)">${b.time}</span></div>
+      <div><span style="color:#2D6A4F">${fn(b.pkt)} pkt</span>${b.waste>0?` <span style="color:#9B2335">-${b.waste}w</span>`:''}</div>
+    </div>`).join(''):'<div class="empty">Hakuna batch leo</div>';
+}
+
+function cRenderUz(){
+  document.getElementById('c-uz-date').value=today();
+  const prods=getProducts(),s=getStock();
+  document.getElementById('c-prod-grid').innerHTML=prods.map(p=>`
+    <div class="cpc">
+      <div class="cpc-name">${p.name}</div>
+      <div class="cpc-stock" style="color:${s[p.id]<20?'#92400E':'#2D6A4F'}">Stock: ${fn(s[p.id])} pkt</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Pkt zilizotoka:</div>
+      <div class="qty-row">
+        <button class="ab" onclick="cAdj('${p.id}',-10)">-10</button>
+        <input class="qi" type="number" id="cp-${p.id}" value="0" min="0" oninput="cCalcSummary()">
+        <button class="ab" onclick="cAdj('${p.id}',10)">+10</button>
+      </div>
+      <div style="font-size:12px;color:var(--red);margin:8px 0 4px">Waste:</div>
+      <input class="wi" type="number" id="cw-${p.id}" value="0" min="0" oninput="cCalcSummary()">
+    </div>`).join('');
+  cCalcSummary();
+}
+function cAdj(pid,d){const el=document.getElementById('cp-'+pid);el.value=Math.max(0,(Number(el.value)||0)+d);cCalcSummary()}
+function cCalcSummary(){
+  const prods=getProducts();let rows=[],tp=0,tw=0;
+  prods.forEach(p=>{
+    const pkt=Number(document.getElementById('cp-'+p.id)?.value)||0;
+    const waste=Number(document.getElementById('cw-'+p.id)?.value)||0;
+    if(pkt>0||waste>0){rows.push({name:p.name,pkt,waste});tp+=pkt;tw+=waste}
+  });
+  const el=document.getElementById('c-uz-summary');
+  if(!rows.length){el.innerHTML='<div class="empty">Ingiza idadi ili kuona muhtasari</div>';return}
+  el.innerHTML=`<div class="tw"><table>
+    <thead><tr><th>Bidhaa</th><th>Pkt</th><th>Waste</th><th>Net</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td><strong>${r.name}</strong></td><td>${fn(r.pkt)}</td><td style="color:#9B2335">${r.waste||'—'}</td><td style="color:#2D6A4F;font-weight:600">${fn(r.pkt-r.waste)}</td></tr>`).join('')}</tbody>
+  </table></div>
+  <div style="display:flex;gap:20px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+    <div><span style="font-size:12px;color:var(--text3)">Jumla:</span> <strong>${fn(tp)}</strong></div>
+    <div><span style="font-size:12px;color:var(--text3)">Waste:</span> <strong style="color:#9B2335">${fn(tw)}</strong></div>
+    <div><span style="font-size:12px;color:var(--text3)">Net:</span> <strong style="color:#2D6A4F">${fn(tp-tw)}</strong></div>
+  </div>`;
+}
+function cSaveBatch(){const _b=document.getElementById('c-batch-save-btn');setBtnLoad(_b,true);
+  const prods=getProducts(),date=document.getElementById('c-uz-date').value||today(),note=document.getElementById('c-uz-note').value;
+  const batches=DB.get('batches');let saved=0;
+  prods.forEach(p=>{
+    const pkt=Number(document.getElementById('cp-'+p.id)?.value)||0;
+    const waste=Number(document.getElementById('cw-'+p.id)?.value)||0;
+    if(pkt>0){batches.push({id:uid(),date,time:ntime(),pid:p.id,name:p.name,pkt,waste,note,counter_id:ME.id,counter_name:ME.name});saved++}
+  });
+  if(!saved){toast('Ingiza idadi kwanza!','err');return}
+  DB.set('batches',batches);
+  prods.forEach(p=>{const pi=document.getElementById('cp-'+p.id),wi=document.getElementById('cw-'+p.id);if(pi)pi.value=0;if(wi)wi.value=0});
+  cCalcSummary();toast('Batch imehifadhiwa! Bidhaa '+saved);cRenderDash();setBtnLoad(_b,false);
+}
+
+function cRenderOpening(){
+  const prods=getProducts();
+  const ob=DB.obj('opening_balance',{});
+  document.getElementById('c-ob-grid').innerHTML=prods.map(p=>`
+    <div class="fg">
+      <label>${p.name}</label>
+      <input type="number" id="ob-${p.id}" value="0" min="0"
+        style="padding:9px;border:1px solid var(--border);border-radius:var(--rs);font-size:15px;font-weight:600;text-align:center;background:var(--bg)">
+    </div>`).join('');
+  cRenderHandoverHistory();
+}
+
+function cSaveClosing(){const _b=document.getElementById('c-closing-btn');setBtnLoad(_b,true);
+  const prods=getProducts();
+  const items={};let hasAny=false;
+  prods.forEach(p=>{
+    const v=Number(document.getElementById('ob-'+p.id)?.value)||0;
+    items[p.id]=v;
+    if(v>0) hasAny=true;
+  });
+  const note=document.getElementById('c-ob-note')?.value||'';
+  const handovers=DB.get('handovers');
+  handovers.push({
+    id:uid(),date:today(),time:ntime(),
+    left_by:ME.id,left_by_name:ME.name,
+    items,note,confirmed:false,rejected:false
+  });
+  DB.set('handovers',handovers);
+  if(document.getElementById('c-ob-note')) document.getElementById('c-ob-note').value='';
+  prods.forEach(p=>{const el=document.getElementById('ob-'+p.id);if(el)el.value=0});
+  setBtnLoad(_b,false);toast('Imetumwa kwa Admin kwa uthibitisho!');
+  cRenderHandoverHistory();
+}
+
+let cObPage=1;
+function cRenderHandoverHistory(page){
+  if(page!==undefined) cObPage=page;
+  const data=[...DB.get('handovers').filter(h=>h.left_by===ME.id)].reverse();
+  const{slice}=paginate(data,cObPage,'c-ob-info','c-ob-btns','cRenderHandoverHistory');
+  const prods=getProducts();
+  document.getElementById('c-ob-hist').innerHTML=slice.length?slice.map(h=>{
+    const summary=prods.filter(p=>(h.items[p.id]||0)>0).map(p=>`${p.name} ${fn(h.items[p.id])}`).join(' · ')||'—';
+    const totPkt=Object.values(h.items||{}).reduce((s,v)=>s+v,0);
+    const hali=h.rejected
+      ?'<span class="badge bg-r">Ilikataliwa</span>'
+      :h.confirmed
+        ?'<span class="badge bg-g">Imethibitishwa ✓</span>'
+        :'<span class="badge bg-a">Inasubiri Admin</span>';
+    return`<tr>
+      <td>${fdate(h.date)}</td>
+      <td style="font-size:12px;color:var(--text3)">${h.time}</td>
+      <td style="font-size:12px">${summary}</td>
+      <td style="font-weight:600">${fn(totPkt)}</td>
+      <td>${hali}</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="5" class="empty">Hakuna historia ya closings</td></tr>';
+}
+
+let cHistPage=1;
+function cRenderHistoria(page){
+  if(page!==undefined) cHistPage=page;
+  const f=document.getElementById('c-hist-filter')?.value||'leo';
+  const data=DB.get('batches').filter(b=>b.counter_id===ME?.id&&b.date>=dateStart(f)).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
+  const{slice}=paginate(data,cHistPage,'c-hist-info','c-hist-btns','cRenderHistoria');
+  document.getElementById('c-hist-tbody').innerHTML=slice.length?slice.map(b=>`
+    <tr>
+      <td>${fdate(b.date)}</td><td style="font-size:12px;color:var(--text3)">${b.time}</td>
+      <td><strong>${b.name}</strong></td><td style="color:#2D6A4F;font-weight:500">${fn(b.pkt)}</td>
+      <td style="color:${b.waste>0?'#9B2335':'var(--text3)'}">${b.waste||'—'}</td>
+      <td style="font-size:12px;color:var(--text3)">${b.note||'—'}</td>
+      <td><button class="btn btn-xs btn-d" onclick="cDelBatch('${b.id}')">Futa</button></td>
+    </tr>`).join(''):'<tr><td colspan="7" class="empty">Hakuna rekodi</td></tr>';
+}
+function cDelBatch(id){if(!confirm('Futa?'))return;DB.del('batches',id);cRenderHistoria();cRenderDash()}
+
+// ════════════════════════════════════════
+// SELLER LOGIC
+// ════════════════════════════════════════
+let sCart=[];
+function sRenderDash(){
+  document.getElementById('s-dash-date').textContent=new Date().toLocaleDateString('sw-TZ',{weekday:'long',day:'numeric',month:'long'});
+  const all=DB.get('mauzo'),my=all.filter(m=>m.seller_id===ME?.id&&m.date===today());
+  const mapato=my.reduce((s,m)=>s+m.jumla,0),pkt=my.reduce((s,m)=>s+m.pkt,0);
+  const mkopo=my.filter(m=>m.mkopo).reduce((s,m)=>s+m.mkopo_kiasi,0);
+  const wateja=DB.get('wateja');
+  const deni=wateja.reduce((s,w)=>s+(w.deni_kwa_seller?.[ME?.id]||0),0);
+  document.getElementById('s-dm-mapato').textContent=ft(mapato);
+  document.getElementById('s-dm-pkt').textContent=fn(pkt);
+  document.getElementById('s-dm-mkopo').textContent=ft(mkopo);
+  document.getElementById('s-dm-deni').textContent=ft(deni);
+  const s=getStock(),prods=getProducts();
+  document.getElementById('s-dash-stock').innerHTML=prods.map(p=>stockRow(p,s)).join('');
+
+  // Group by product — compact summary
+  const byProd={};
+  prods.forEach(p=>{byProd[p.id]={name:p.name,pkt:0,mapato:0,mkopo_pkt:0}});
+  my.forEach(m=>{
+    if(!byProd[m.pid]) byProd[m.pid]={name:m.name,pkt:0,mapato:0,mkopo_pkt:0};
+    byProd[m.pid].pkt+=m.pkt;
+    byProd[m.pid].mapato+=m.jumla;
+    if(m.mkopo) byProd[m.pid].mkopo_pkt+=m.pkt;
+  });
+  const prodRows=Object.values(byProd).filter(p=>p.pkt>0).sort((a,b)=>b.pkt-a.pkt);
+  const maxPkt=Math.max(...prodRows.map(p=>p.pkt),1);
+  const totalOrders=Object.keys(my.reduce((g,m)=>{g[m.saleId||m.id]=1;return g},{})).length;
+
+  document.getElementById('s-dash-sales').innerHTML=prodRows.length?`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+      <div style="background:var(--bg2);border-radius:var(--rs);padding:8px 10px">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Jumla pkt</div>
+        <div style="font-size:18px;font-family:'DM Serif Display',serif">${fn(pkt)}</div>
+      </div>
+      <div style="background:var(--bg2);border-radius:var(--rs);padding:8px 10px">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Orders</div>
+        <div style="font-size:18px;font-family:'DM Serif Display',serif">${totalOrders}</div>
+      </div>
+    </div>
+    <div style="border-top:.5px solid var(--border);padding-top:10px">
+      ${prodRows.map(p=>`
+        <div style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+            <span style="font-weight:500">${p.name}</span>
+            <span style="color:var(--text2)">${fn(p.pkt)} pkt &nbsp;·&nbsp; ${ft(p.mapato)}</span>
+          </div>
+          <div style="height:5px;background:var(--bg2);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${Math.round(p.pkt/maxPkt*100)}%;background:var(--accent);border-radius:3px"></div>
+          </div>
+          ${p.mkopo_pkt>0?`<div style="font-size:10px;color:#9B2335;margin-top:2px">Mkopo: ${fn(p.mkopo_pkt)} pkt</div>`:''}
+        </div>`).join('')}
+    </div>
+    <div style="padding-top:8px;border-top:.5px solid var(--border);text-align:right">
+      <a href="#" onclick="sGoto('s-historia');return false" style="font-size:12px;color:var(--accent);text-decoration:none">Angalia historia yote →</a>
+    </div>`
+  :'<div class="empty">Hakuna mauzo leo</div>';
+}
+
+function sRenderUza(){
+  sCart=[];
+  const wateja=DB.get('wateja');
+  document.getElementById('s-mteja-sel').innerHTML='<option value="">— Mteja wa kawaida —</option>'+
+    wateja.map(w=>`<option value="${w.id}">${w.jina}${(w.deni_kwa_seller?.[ME?.id]||0)>0?' (Deni: '+ft(w.deni_kwa_seller[ME.id])+')':''}</option>`).join('');
+  document.getElementById('s-mkopo-chk').checked=false;
+  document.getElementById('s-mkopo-row').style.display='none';
+  document.getElementById('s-mteja-mpya').value='';
+  sRenderCartProds();sRenderCartPanel();
+}
+function sToggleMkopo(){
+  const on=document.getElementById('s-mkopo-chk').checked;
+  document.getElementById('s-mkopo-row').style.display=on?'block':'none';
+  if(on) document.getElementById('s-mkopo-kiasi').value=sCart.reduce((s,c)=>s+c.subtotal,0);
+}
+function sRenderCartProds(){
+  const s=getStock(),prods=getProducts();
+  document.getElementById('s-cart-prods').innerHTML=prods.map(p=>{
+    const avail=s[p.id]||0,inCart=(sCart.find(c=>c.pid===p.id)||{}).qty||0,rem=avail-inCart;
+    return`<div class="pb${avail===0?' ns':''}" onclick="sAddCart('${p.id}')">
+      <div class="pb-name">${p.name}</div>
+      <div class="pb-stock" style="color:${avail===0?'#9B2335':avail<20?'#92400E':'#2D6A4F'}">${avail===0?'Haipatikani':fn(rem)+' zilizobaki'}</div>
+      <div class="pb-bei">${ft(p.bei)}</div>
+    </div>`;
+  }).join('');
+}
+function sAddCart(pid){
+  const s=getStock(),prod=getProducts().find(p=>p.id===pid);if(!prod)return;
+  const avail=s[pid]||0,ex=sCart.find(c=>c.pid===pid);
+  if((ex?ex.qty:0)>=avail){toast('Stock haitoshi! Zilizobaki: '+avail,'err');return}
+  if(ex){ex.qty++;ex.subtotal=ex.qty*ex.bei}else sCart.push({pid,name:prod.name,qty:1,bei:prod.bei,subtotal:prod.bei});
+  sRenderCartPanel();sRenderCartProds();
+}
+function sSetQty(pid,val){
+  const s=getStock(),item=sCart.find(c=>c.pid===pid);if(!item)return;
+  const nq=Math.max(1,Math.min(Number(val)||1,s[pid]||1));
+  item.qty=nq;item.subtotal=nq*item.bei;
+  sRenderCartPanel();sRenderCartProds();
+}
+function sChangeQty(pid,d){
+  const s=getStock(),item=sCart.find(c=>c.pid===pid);if(!item)return;
+  const nq=item.qty+d;
+  if(nq<=0){sCart=sCart.filter(c=>c.pid!==pid)}
+  else if(nq>(s[pid]||0)){toast('Stock haitoshi!','err');return}
+  else{item.qty=nq;item.subtotal=nq*item.bei}
+  sRenderCartPanel();sRenderCartProds();
+}
+function sRenderCartPanel(){
+  const el=document.getElementById('s-cart-items');
+  if(!sCart.length){el.innerHTML='<div class="empty" style="padding:20px">Bonyeza bidhaa kuziongeza</div>';document.getElementById('s-cart-total').textContent='Tsh 0';document.getElementById('s-cart-pkt').textContent='0';return}
+  el.innerHTML=sCart.map(c=>`
+    <div class="ci">
+      <div class="ci-n">${c.name}<br><span style="font-size:11px;color:var(--text3)">${ft(c.bei)}/pkt</span></div>
+      <div style="display:flex;align-items:center;gap:4px">
+        <div class="qb" onclick="sChangeQty('${c.pid}',-1)">−</div>
+        <input type="number" value="${c.qty}" min="1"
+          style="width:52px;padding:5px 4px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-weight:600;text-align:center;background:var(--bg);font-family:inherit"
+          onchange="sSetQty('${c.pid}',this.value)"
+          onclick="this.select()">
+        <div class="qb" onclick="sChangeQty('${c.pid}',1)">+</div>
+      </div>
+      <div class="ci-s">${ft(c.subtotal)}</div>
+      <div class="ci-d" onclick="sChangeQty('${c.pid}',-9999)">×</div>
+    </div>`).join('');
+  const total=sCart.reduce((s,c)=>s+c.subtotal,0),pkt=sCart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('s-cart-total').textContent=ft(total);
+  document.getElementById('s-cart-pkt').textContent=fn(pkt)+' pkt';
+  if(document.getElementById('s-mkopo-chk').checked) document.getElementById('s-mkopo-kiasi').value=total;
+}
+function sClearCart(){sCart=[];sRenderCartPanel();sRenderCartProds()}
+function sSaveCart(){const _b=document.getElementById('s-cart-save-btn');setBtnLoad(_b,true);
+  if(!sCart.length){toast('Ongeza bidhaa kwanza!','err');return}
+  const total=sCart.reduce((s,c)=>s+c.subtotal,0);
+  const isMkopo=document.getElementById('s-mkopo-chk').checked;
+  const mkopK=isMkopo?Number(document.getElementById('s-mkopo-kiasi').value)||total:0;
+  let mtejaId='',mtejaJina='';
+  const sel=document.getElementById('s-mteja-sel').value,mpya=document.getElementById('s-mteja-mpya').value.trim();
+  if(mpya){
+    const wt=DB.get('wateja'),nm={id:uid(),jina:mpya,simu:'',deni_kwa_seller:{},historia:[]};
+    if(isMkopo&&mkopK>0) nm.deni_kwa_seller[ME.id]=mkopK;
+    wt.push(nm);DB.set('wateja',wt);mtejaId=nm.id;mtejaJina=nm.jina;
+  } else if(sel){
+    const w=DB.get('wateja').find(x=>x.id===sel);if(w){mtejaId=w.id;mtejaJina=w.jina}
+  }
+  if(mtejaId&&isMkopo&&mkopK>0){
+    const wt=DB.get('wateja'),w=wt.find(x=>x.id===mtejaId);
+    if(w){w.deni_kwa_seller=w.deni_kwa_seller||{};w.deni_kwa_seller[ME.id]=(w.deni_kwa_seller[ME.id]||0)+mkopK;
+      w.historia=w.historia||[];w.historia.push({date:today(),aina:'mkopo',kiasi:mkopK,seller_id:ME.id,seller_name:ME.name,maelezo:'Mkopo: '+sCart.map(c=>c.name).join(', ')});
+      DB.set('wateja',wt)}
+  }
+  const mauzo=DB.get('mauzo'),sid=uid(),t=ntime();
+  sCart.forEach(c=>mauzo.push({id:uid(),saleId:sid,date:today(),time:t,pid:c.pid,name:c.name,pkt:c.qty,bei:c.bei,jumla:c.subtotal,seller_id:ME.id,seller_name:ME.name,mtejaId,mteja:mtejaJina||'Kawaida',mkopo:isMkopo,mkopo_kiasi:mkopK,lililoLipwa:total-mkopK}));
+  DB.set('mauzo',mauzo);sCart=[];setBtnLoad(_b,false);toast('Mauzo yamehifadhiwa!');sRenderCartPanel();sRenderCartProds();sRenderDash();
+}
+
+let sHistPage=1;
+function sRenderHistoria(page){
+  if(page!==undefined) sHistPage=page;
+  const f=document.getElementById('s-hist-filter')?.value||'leo';
+  const data=DB.get('mauzo').filter(m=>m.seller_id===ME?.id&&m.date>=dateStart(f)).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
+  document.getElementById('s-hs-mapato').textContent=ft(data.reduce((s,m)=>s+m.jumla,0));
+  document.getElementById('s-hs-pkt').textContent=fn(data.reduce((s,m)=>s+m.pkt,0));
+  document.getElementById('s-hs-mkopo').textContent=ft(data.filter(m=>m.mkopo).reduce((s,m)=>s+m.mkopo_kiasi,0));
+  const{slice}=paginate(data,sHistPage,'s-hist-info','s-hist-btns','sRenderHistoria');
+  document.getElementById('s-hist-tbody').innerHTML=slice.length?slice.map(m=>`
+    <tr>
+      <td>${fdate(m.date)}</td><td style="font-size:12px;color:var(--text3)">${m.time}</td>
+      <td><strong>${m.name}</strong></td><td>${fn(m.pkt)}</td><td>${ft(m.jumla)}</td>
+      <td>${m.mteja||'Kawaida'}</td>
+      <td>${m.mkopo?'<span class="badge bg-r">Mkopo</span>':'<span class="badge bg-g">Imelipwa</span>'}</td>
+    </tr>`).join(''):'<tr><td colspan="7" class="empty">Hakuna rekodi</td></tr>';
+}
+
+let sWtProfileId=null,sPrOrdPage=1,sPrPayPage=1;
+
+function sRenderWateja(){
+  sWtProfileId=null;
+  document.getElementById('s-wt-list').style.display='block';
+  document.getElementById('s-wt-profile').style.display='none';
+  const wt=DB.get('wateja'),mauzo=DB.get('mauzo');
+  const mine=wt.filter(w=>{
+    return mauzo.some(m=>m.mtejaId===w.id&&m.seller_id===ME?.id)||(w.deni_kwa_seller?.[ME?.id]||0)>0;
+  });
+  const dc=mine.filter(w=>(w.deni_kwa_seller?.[ME?.id]||0)>0).length;
+  const dt=mine.reduce((s,w)=>s+(w.deni_kwa_seller?.[ME?.id]||0),0);
+  document.getElementById('s-wt-count').textContent=mine.length;
+  document.getElementById('s-wt-deni-c').textContent=dc;
+  document.getElementById('s-wt-deni-t').textContent=ft(dt);
+  document.getElementById('s-wt-tbody').innerHTML=mine.length?mine.map(w=>{
+    const wS=mauzo.filter(m=>m.mtejaId===w.id&&m.seller_id===ME?.id);
+    const jumla=wS.reduce((s,m)=>s+m.jumla,0);
+    const mwisho=wS.length?wS[wS.length-1].date:'—';
+    const deni=w.deni_kwa_seller?.[ME?.id]||0;
+    return`<tr style="cursor:pointer" onclick="sOpenProfile('${w.id}')">
+      <td><strong style="color:var(--accent)">${w.jina}</strong></td>
+      <td style="font-size:12px;color:var(--text3)">${w.simu||'—'}</td>
+      <td style="color:${deni>0?'#9B2335':'#2D6A4F'};font-weight:500">${deni>0?ft(deni):'Hana deni'}</td>
+      <td style="font-size:12px;color:var(--text3)">${mwisho!=='—'?fdate(mwisho):'—'}</td>
+      <td>${ft(jumla)}</td>
+      <td><button class="btn btn-xs btn-s" onclick="event.stopPropagation();sOpenProfile('${w.id}')">Angalia</button></td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="6" class="empty">Hakuna wateja waliowahi kununua kwako</td></tr>';
+}
+
+function sOpenProfile(wid){
+  sWtProfileId=wid;sPrOrdPage=1;sPrPayPage=1;
+  const wt=DB.get('wateja'),mauzo=DB.get('mauzo');
+  const w=wt.find(x=>x.id===wid);if(!w)return;
+  document.getElementById('s-wt-list').style.display='none';
+  document.getElementById('s-wt-profile').style.display='block';
+  document.getElementById('s-pr-jina').textContent=w.jina;
+  document.getElementById('s-pr-simu').textContent=w.simu||'Simu haijawekwa';
+  const deni=w.deni_kwa_seller?.[ME?.id]||0;
+  document.getElementById('s-pr-deni').textContent=ft(deni);
+  document.getElementById('s-pr-deni').style.color=deni>0?'#9B2335':'#2D6A4F';
+  document.getElementById('s-pr-lipa-btn').style.display=deni>0?'inline-flex':'none';
+  // my sales to this customer
+  const wS=mauzo.filter(m=>m.mtejaId===wid&&m.seller_id===ME?.id).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
+  const jumla=wS.reduce((s,m)=>s+m.jumla,0),pkt=wS.reduce((s,m)=>s+m.pkt,0);
+  // group into orders by saleId
+  const ordMap={};
+  wS.forEach(m=>{const sid=m.saleId||m.id;if(!ordMap[sid])ordMap[sid]={sid,date:m.date,time:m.time,items:[],jumla:0,mkopo:m.mkopo,mkopo_kiasi:m.mkopo_kiasi||0};ordMap[sid].items.push(m);ordMap[sid].jumla+=m.jumla;});
+  const orders=Object.values(ordMap).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
+  document.getElementById('s-pr-jumla').textContent=ft(jumla);
+  document.getElementById('s-pr-orders').textContent=orders.length;
+  document.getElementById('s-pr-pkt').textContent=fn(pkt)+' pkt';
+
+  // ORDERS TABLE with pagination
+  sRenderProfileOrders(orders,1);
+
+  // favourite product
+  const byProd={};
+  wS.forEach(m=>{if(!byProd[m.pid])byProd[m.pid]={name:m.name,pkt:0};byProd[m.pid].pkt+=m.pkt});
+  const fav=Object.values(byProd).sort((a,b)=>b.pkt-a.pkt)[0];
+  document.getElementById('s-pr-fav').textContent=fav?fav.name+' ('+fn(fav.pkt)+' pkt)':'—';
+
+  // PAYMENT HISTORY with running balance
+  const hist=[...(w.historia||[])].filter(h=>h.seller_id===ME?.id).sort((a,b)=>a.date.localeCompare(b.date));
+  let runBal=0;
+  const payRows=hist.map(h=>{
+    if(h.aina==='mkopo') runBal+=h.kiasi; else runBal=Math.max(0,runBal-h.kiasi);
+    return{...h,runBal};
+  }).reverse(); // newest first
+  const jumlaLipa=hist.filter(h=>h.aina!=='mkopo').reduce((s,h)=>s+h.kiasi,0);
+  document.getElementById('s-pr-tot-lipa').textContent=ft(jumlaLipa);
+  sRenderProfilePayments(payRows,1);
+}
+
+function sRenderProfileOrders(orders,page){
+  sPrOrdPage=page;
+  const{slice}=paginate(orders,sPrOrdPage,'s-pr-ord-info','s-pr-ord-btns',`(p)=>{sPrOrdPage=p;sRenderProfileOrders(window._prOrders,p)}`);
+  window._prOrders=orders;
+  document.getElementById('s-pr-orders-tbody').innerHTML=slice.length?slice.map(o=>{
+    const bidhaa=o.items.map(i=>i.name+' ('+i.pkt+'pkt)').join(', ');
+    return`<tr>
+      <td>${fdate(o.date)}</td>
+      <td style="font-size:12px;color:var(--text3)">${o.time}</td>
+      <td style="font-size:12px">${bidhaa}</td>
+      <td style="font-weight:500">${fn(o.items.reduce((s,i)=>s+i.pkt,0))}</td>
+      <td style="font-weight:600">${ft(o.jumla)}</td>
+      <td>${o.mkopo?'<span class="badge bg-r">Mkopo Tsh '+fn(o.mkopo_kiasi)+'</span>':'<span class="badge bg-g">Imelipwa</span>'}</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="6" class="empty">Hakuna orders</td></tr>';
+}
+
+function sRenderProfilePayments(rows,page){
+  sPrPayPage=page;
+  const{slice}=paginate(rows,sPrPayPage,'s-pr-pay-info','s-pr-pay-btns',`(p)=>{sPrPayPage=p;sRenderProfilePayments(window._prPays,p)}`);
+  window._prPays=rows;
+  document.getElementById('s-pr-pay-tbody').innerHTML=slice.length?slice.map(h=>`
+    <tr>
+      <td>${fdate(h.date)}</td>
+      <td>${h.aina==='mkopo'?'<span class="badge bg-r">Mkopo</span>':'<span class="badge bg-g">Malipo</span>'}</td>
+      <td style="font-size:12px;color:var(--text3)">${h.maelezo||'—'}</td>
+      <td style="font-weight:500;color:${h.aina==='mkopo'?'#9B2335':'#2D6A4F'}">${h.aina==='mkopo'?'+':'-'}${ft(h.kiasi)}</td>
+      <td style="font-weight:600">${ft(h.runBal)}</td>
+    </tr>`).join(''):'<tr><td colspan="5" class="empty">Hakuna historia ya malipo</td></tr>';
+}
+
+function sCloseProfile(){
+  sWtProfileId=null;
+  document.getElementById('s-wt-list').style.display='block';
+  document.getElementById('s-wt-profile').style.display='none';
+}
+
+function sOpenLipaProfile(){
+  if(!sWtProfileId)return;
+  const w=DB.get('wateja').find(x=>x.id===sWtProfileId);
+  const deni=w?.deni_kwa_seller?.[ME?.id]||0;
+  document.getElementById('s-lipa-wid').value=sWtProfileId;
+  document.getElementById('s-lipa-kiasi').value=deni;
+  document.getElementById('s-lipa-info').textContent=(w?.jina||'Mteja')+' — Deni: '+ft(deni);
+  openMo('mo-s-lipa');
+}
+function sSaveMteja(){const _b=document.querySelector('#mo-s-mteja .btn-p');setBtnLoad(_b,true);
+  const jina=document.getElementById('s-mt-jina').value.trim(),simu=document.getElementById('s-mt-simu').value.trim();
+  if(!jina){toast('Ingiza jina!','err');return}
+  const list=DB.get('wateja');list.push({id:uid(),jina,simu,deni_kwa_seller:{},historia:[]});
+  DB.set('wateja',list);document.getElementById('s-mt-jina').value='';document.getElementById('s-mt-simu').value='';
+  setBtnLoad(_b,false);closeMo('mo-s-mteja');toast('Mteja ameongezwa!');sRenderWateja();
+}
+function sOpenLipa(wid,deni){
+  const w=DB.get('wateja').find(x=>x.id===wid);
+  document.getElementById('s-lipa-wid').value=wid;
+  document.getElementById('s-lipa-kiasi').value=deni;
+  document.getElementById('s-lipa-info').textContent=(w?.jina||'Mteja')+' — Deni: '+ft(deni);
+  openMo('mo-s-lipa');
+}
+function sSaveLipa(){const _b=document.querySelector('#mo-s-lipa .btn-p');setBtnLoad(_b,true);
+  const wid=document.getElementById('s-lipa-wid').value,kiasi=Number(document.getElementById('s-lipa-kiasi').value)||0;
+  if(!wid||kiasi<1){toast('Ingiza kiasi!','err');return}
+  const wt=DB.get('wateja'),w=wt.find(x=>x.id===wid);if(!w)return;
+  const prev=w.deni_kwa_seller?.[ME.id]||0,lipa=Math.min(kiasi,prev);
+  w.deni_kwa_seller[ME.id]=Math.max(0,prev-lipa);
+  w.historia=w.historia||[];
+  w.historia.push({date:today(),aina:'malipo',kiasi:lipa,seller_id:ME.id,seller_name:ME.name,payment_to:ME.id,payment_to_name:ME.name,maelezo:'Malipo ya deni'});
+  DB.set('wateja',wt);
+  const payments=DB.get('payments');payments.push({id:uid(),date:today(),wid,jina:w.jina,kiasi:lipa,seller_id:ME.id,seller_name:ME.name,received_by:ME.id,received_by_name:ME.name});
+  DB.set('payments',payments);setBtnLoad(_b,false);closeMo('mo-s-lipa');toast('Malipo yamehifadhiwa!');
+  if(sWtProfileId) sOpenProfile(sWtProfileId); else sRenderWateja();
+  sRenderDash();
+}
+
+// ════════════════════════════════════════
+// ADMIN LOGIC
+// ════════════════════════════════════════
+function aRenderDash(){
+  document.getElementById('a-dash-date').textContent=new Date().toLocaleDateString('sw-TZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const mauzo=DB.get('mauzo').filter(m=>m.date===today()),gh=DB.get('gharama').filter(g=>g.date===today());
+  document.getElementById('a-dm-mapato').textContent=ft(mauzo.reduce((s,m)=>s+m.jumla,0));
+  document.getElementById('a-dm-pkt').textContent=fn(mauzo.reduce((s,m)=>s+m.pkt,0));
+  document.getElementById('a-dm-mkopo').textContent=ft(mauzo.filter(m=>m.mkopo).reduce((s,m)=>s+m.mkopo_kiasi,0));
+  document.getElementById('a-dm-matumizi').textContent=ft(gh.reduce((s,g)=>s+g.kiasi,0));
+  const s=getStock(),prods=getProducts();
+  document.getElementById('a-dash-stock').innerHTML=prods.map(p=>stockRow(p,s)).join('');
+  const alerts=[];
+  // pending closings alert
+  const pendingH=DB.get('handovers').filter(h=>!h.confirmed&&!h.rejected);
+  if(pendingH.length>0) alerts.push(`<div class="alert al-a" style="margin-bottom:8px;cursor:pointer" onclick="aGoto('a-uzalishaji')">
+    ⏳ <strong>${pendingH.length} closing balance</strong> inasubiri uthibitisho wako — <u>Bonyeza hapa</u>
+  </div>`);
+  prods.forEach(p=>{if(s[p.id]===0)alerts.push(`<div class="alert al-r" style="margin-bottom:8px"><strong>${p.name}</strong>: Stock imeisha!</div>`)});
+  const wt=DB.get('wateja'),td=wt.reduce((s,w)=>s+Object.values(w.deni_kwa_seller||{}).reduce((a,b)=>a+b,0),0);
+  if(td>0)alerts.push(`<div class="alert al-a" style="margin-bottom:8px">Jumla madeni: <strong>${ft(td)}</strong></div>`);
+  document.getElementById('a-dash-alerts').innerHTML=alerts.length?alerts.join(''):'<div class="empty">Hakuna onyo ✅</div>';
+  const sellers=getUsers().filter(u=>u.role==='seller');
+  document.getElementById('a-dash-sellers').innerHTML=sellers.map(u=>{
+    const sm=mauzo.filter(m=>m.seller_id===u.id);
+    return`<div class="fb" style="padding:7px 0;border-bottom:.5px solid var(--bg2)">
+      <span>${u.name}</span>
+      <div style="text-align:right"><strong>${ft(sm.reduce((x,m)=>x+m.jumla,0))}</strong><br><span style="font-size:11px;color:var(--text3)">${fn(sm.reduce((x,m)=>x+m.pkt,0))} pkt</span></div>
+    </div>`;
+  }).join('')||'<div class="empty">Hakuna sellers</div>';
+  document.getElementById('a-dash-deni').innerHTML=wt.filter(w=>Object.values(w.deni_kwa_seller||{}).some(v=>v>0)).map(w=>{
+    const d=Object.values(w.deni_kwa_seller||{}).reduce((a,b)=>a+b,0);
+    const snames=Object.entries(w.deni_kwa_seller||{}).filter(([,v])=>v>0).map(([sid])=>getUsers().find(u=>u.id===sid)?.name||sid).join(', ');
+    return`<div class="fb" style="padding:6px 0;border-bottom:.5px solid var(--bg2)">
+      <div><strong>${w.jina}</strong><br><span style="font-size:11px;color:var(--text3)">Kwa: ${snames}</span></div>
+      <span style="color:#9B2335;font-weight:600">${ft(d)}</span>
+    </div>`;
+  }).join('')||'<div class="empty">Hakuna madeni</div>';
+}
+
+let aMzPage=1,aUzPage=1,aMkPage=1;
+function aRenderMauzo(page){
+  if(page!==undefined) aMzPage=page;
+  const f=document.getElementById('a-mz-date')?.value||'mwezi',sf=document.getElementById('a-mz-seller')?.value||'';
+  const sel=document.getElementById('a-mz-seller');
+  if(sel&&sel.options.length<=1) sel.innerHTML='<option value="">Sellers wote</option>'+getUsers().filter(u=>u.role==='seller').map(u=>`<option value="${u.id}">${u.name}</option>`).join('');
+  let data=DB.get('mauzo').map(m=>normRecord('mauzo',m)).filter(m=>m.date>=dateStart(f));
+  if(sf) data=data.filter(m=>String(m.seller_id)===String(sf));
+  data.sort((a,b)=>b.date.localeCompare(a.date)||String(b.time).localeCompare(String(a.time)));
+  document.getElementById('a-mz-mapato').textContent=ft(data.reduce((s,m)=>s+normNum(m.jumla),0));
+  document.getElementById('a-mz-pkt').textContent=fn(data.reduce((s,m)=>s+normNum(m.pkt),0));
+  document.getElementById('a-mz-mkopo').textContent=ft(data.filter(m=>normBool(m.mkopo)).reduce((s,m)=>s+normNum(m.mkopo_kiasi),0));
+  const{slice}=paginate(data,aMzPage,'a-mz-info','a-mz-btns','aRenderMauzo');
+  document.getElementById('a-mz-tbody').innerHTML=slice.length?slice.map(m=>`
+    <tr>
+      <td>${fdate(m.date)}</td>
+      <td style="font-size:12px;color:var(--text3)">${normTime(m.time)}</td>
+      <td><strong>${m.name||'—'}</strong></td>
+      <td>${fn(normNum(m.pkt))}</td>
+      <td>${ft(normNum(m.jumla))}</td>
+      <td>${m.mteja||'Kawaida'}</td>
+      <td><span class="badge bg-b">${m.seller_name||'—'}</span></td>
+      <td>${normBool(m.mkopo)?'<span class="badge bg-r">Mkopo</span>':'<span class="badge bg-g">Imelipwa</span>'}</td>
+    </tr>`).join(''):'<tr><td colspan="8" class="empty">Hakuna rekodi</td></tr>';
+}
+
+function aApproveHandover(hid){const _b=document.querySelector(`[onclick*='${hid}']`);if(_b)setBtnLoad(_b,true);
+  const handovers=DB.get('handovers');
+  const h=handovers.find(x=>x.id===hid);
+  if(!h) return;
+  // add each product's closing pkt as a batch entry (opening balance top-up)
+  const prods=getProducts();
+  const ob=DB.obj('opening_balance',{});
+  prods.forEach(p=>{
+    const v=h.items[p.id]||0;
+    if(v>0) ob[p.id]=(ob[p.id]||0)+v;
+  });
+  DB.sObj('opening_balance',ob);
+  // mark confirmed
+  h.confirmed=true;h.rejected=false;
+  h.confirmed_by=ME.id;h.confirmed_by_name=ME.name;
+  h.confirmed_at=ntime();h.confirmed_date=today();
+  DB.set('handovers',handovers);
+  toast('Imethibitishwa! Stock imeongezwa.');
+  aRenderUz();aRenderDash();
+}
+
+function aRejectHandover(hid){
+  if(!confirm('Kataa closing hii?')) return;
+  const handovers=DB.get('handovers');
+  const h=handovers.find(x=>x.id===hid);
+  if(!h) return;
+  h.confirmed=true;h.rejected=true;
+  h.confirmed_by=ME.id;h.confirmed_by_name=ME.name;
+  h.confirmed_at=ntime();
+  DB.set('handovers',handovers);
+  toast('Imekataliwa.','warn');
+  aRenderUz();
+}
+
+function aRenderUz(page){
+  if(page!==undefined) aUzPage=page;
+
+  // ── PENDING CLOSINGS ──
+  const prods=getProducts();
+  const pending=DB.get('handovers').filter(h=>!h.confirmed&&!h.rejected);
+  const countEl=document.getElementById('a-pending-count');
+  if(countEl) countEl.textContent=pending.length;
+  const listEl=document.getElementById('a-pending-list');
+  if(listEl){
+    if(!pending.length){
+      listEl.innerHTML='<div class="empty">Hakuna closing inayosubiri uthibitisho</div>';
+    } else {
+      listEl.innerHTML=pending.map(h=>{
+        const summary=prods.map(p=>`
+          <div class="fb" style="padding:4px 0;border-bottom:.5px solid var(--bg2)">
+            <span style="font-size:13px">${p.name}</span>
+            <strong style="color:${(h.items[p.id]||0)>0?'#2D6A4F':'var(--text3)'}">${fn(h.items[p.id]||0)} pkt</strong>
+          </div>`).join('');
+        const totPkt=Object.values(h.items||{}).reduce((s,v)=>s+v,0);
+        return`<div style="border:1.5px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px">
+          <div class="fb" style="margin-bottom:10px">
+            <div>
+              <strong style="font-size:14px">${h.left_by_name}</strong>
+              <span style="font-size:12px;color:var(--text3);margin-left:8px">${fdate(h.date)} saa ${h.time}</span>
+              ${h.note?`<div style="font-size:12px;color:var(--text2);margin-top:3px;font-style:italic">"${h.note}"</div>`:''}
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:18px;font-family:'DM Serif Display',serif">${fn(totPkt)} pkt</div>
+              <div style="font-size:11px;color:var(--text3)">jumla</div>
+            </div>
+          </div>
+          <div style="margin-bottom:12px">${summary}</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-g" style="flex:1;padding:10px" onclick="aApproveHandover('${h.id}')">
+              ✓ Thibitisha — Ongeza Stock
+            </button>
+            <button class="btn btn-d btn-sm" onclick="aRejectHandover('${h.id}')">Kataa</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+  const f=document.getElementById('a-uz-date')?.value||'mwezi';
+  const data=DB.get('batches').map(b=>normRecord('batches',b)).filter(b=>b.date>=dateStart(f)).sort((a,b)=>b.date.localeCompare(a.date)||String(b.time).localeCompare(String(a.time)));
+  document.getElementById('a-uz-pkt').textContent=fn(data.reduce((s,b)=>s+normNum(b.pkt),0));
+  document.getElementById('a-uz-waste').textContent=fn(data.reduce((s,b)=>s+normNum(b.waste||0),0));
+  document.getElementById('a-uz-batches').textContent=data.length;
+  const{slice}=paginate(data,aUzPage,'a-uz-info','a-uz-btns','aRenderUz');
+  document.getElementById('a-uz-tbody').innerHTML=slice.length?slice.map(b=>`
+    <tr>
+      <td>${fdate(b.date)}</td><td style="font-size:12px;color:var(--text3)">${normTime(b.time)}</td>
+      <td><strong>${b.name||'—'}</strong></td>
+      <td style="color:#2D6A4F;font-weight:500">${fn(normNum(b.pkt))}</td>
+      <td style="color:${normNum(b.waste)>0?'#9B2335':'var(--text3)'}">${normNum(b.waste)||'—'}</td>
+      <td><span class="badge bg-a">${b.counter_name||'—'}</span></td>
+      <td style="font-size:12px;color:var(--text3)">${b.note||'—'}</td>
+      <td><button class="btn btn-xs btn-d" onclick="aDelBatch('${b.id}')">Futa</button></td>
+    </tr>`).join(''):'<tr><td colspan="8" class="empty">Hakuna rekodi</td></tr>';
+}
+function aDelBatch(id){if(!confirm('Futa?'))return;DB.del('batches',id);aRenderUz()}
+
+function aRenderWateja(page){
+  if(page!==undefined) aMkPage=page;
+  const wt=DB.get('wateja').map(w=>normRecord('wateja',w));
+  const mauzo=DB.get('mauzo').map(m=>normRecord('mauzo',m));
+  const allD=wt.map(w=>({w,d:Object.values(w.deni_kwa_seller||{}).reduce((a,b)=>a+b,0)}));
+  const td=allD.reduce((s,x)=>s+x.d,0);
+  const now=new Date(),ms=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-01';
+  const lipaT=DB.get('payments').filter(p=>p.date>=ms).reduce((s,p)=>s+p.kiasi,0);
+  document.getElementById('a-wt-total').textContent=wt.length;
+  document.getElementById('a-wt-deni-c').textContent=allD.filter(x=>x.d>0).length;
+  document.getElementById('a-wt-deni-t').textContent=ft(td);
+  document.getElementById('a-wt-lipa-t').textContent=ft(lipaT);
+
+  // ── MADENI SUGU (deni zaidi ya siku 30) ──
+  const siku30=new Date();siku30.setDate(siku30.getDate()-30);
+  const siku30str=siku30.toISOString().slice(0,10);
+  const sugu=[];
+  wt.forEach(w=>{
+    const deni=Object.values(w.deni_kwa_seller||{}).reduce((a,b)=>a+b,0);
+    if(deni<=0) return;
+    // find oldest unpaid mkopo
+    const mkopos=(w.historia||[]).filter(h=>h.aina==='mkopo').sort((a,b)=>a.date.localeCompare(b.date));
+    if(!mkopos.length) return;
+    const oldest=mkopos[0].date;
+    if(oldest<=siku30str){
+      const days=Math.round((new Date()-new Date(oldest))/(1000*60*60*24));
+      sugu.push({w,deni,oldest,days});
+    }
+  });
+  const suguEl=document.getElementById('a-wt-sugu-list');
+  const suguCount=document.getElementById('a-wt-sugu-count');
+  if(suguCount) suguCount.textContent=sugu.length;
+  if(suguEl){
+    suguEl.innerHTML=sugu.length?sugu.sort((a,b)=>b.days-a.days).map(s=>`
+      <div class="fb" style="padding:9px 0;border-bottom:.5px solid var(--border)">
+        <div>
+          <strong>${s.w.jina}</strong>
+          <span class="badge bg-r" style="margin-left:8px">Siku ${s.days}</span>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">Mkopo wa kwanza: ${fdate(s.oldest)}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:700;color:var(--red);font-size:16px">${ft(s.deni)}</div>
+          <div style="font-size:11px;color:var(--text3)">deni baki</div>
+        </div>
+      </div>`).join(''):'<div class="empty">Hakuna madeni sugu — safi! ✅</div>';
+  }
+
+  // ── WATEJA TABLE ──
+  document.getElementById('a-wt-tbody').innerHTML=wt.length?wt.map(w=>{
+    const deni=Object.values(w.deni_kwa_seller||{}).reduce((a,b)=>a+b,0);
+    const snames=Object.entries(w.deni_kwa_seller||{}).filter(([,v])=>v>0).map(([sid])=>getUsers().find(u=>u.id===sid)?.name||'?').join(', ');
+    const wS=mauzo.filter(m=>m.mtejaId===w.id),jumla=wS.reduce((s,m)=>s+normNum(m.jumla),0);
+    const mwisho=wS.length?wS[wS.length-1].date:'—';
+    // favourite product
+    const bp={};wS.forEach(m=>{if(m.name)bp[m.name]=(bp[m.name]||0)+normNum(m.pkt)});
+    const fav=Object.entries(bp).sort((a,b)=>b[1]-a[1])[0];
+    return`<tr>
+      <td><strong>${w.jina}</strong>${fav?`<br><span class="badge bg-a" style="margin-top:3px">${fav[0]}</span>`:''}
+      </td>
+      <td style="font-size:12px;color:var(--text3)">${w.simu||'—'}</td>
+      <td style="color:${deni>0?'#9B2335':'#2D6A4F'};font-weight:600">${deni>0?ft(deni):'Hana deni'}</td>
+      <td style="font-size:12px">${snames||'—'}</td>
+      <td style="font-size:12px;color:var(--text3)">${mwisho!=='—'?fdate(mwisho):'—'}</td>
+      <td>${ft(jumla)}</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="6" class="empty">Hakuna wateja</td></tr>';
+
+  // ── HISTORIA ──
+  const hist=[];wt.forEach(w=>(w.historia||[]).forEach(h=>hist.push({...h,jina:w.jina})));
+  hist.sort((a,b)=>b.date.localeCompare(a.date));
+  const{slice}=paginate(hist,aMkPage,'a-mk-info','a-mk-btns','aRenderWateja');
+  document.getElementById('a-wt-hist').innerHTML=slice.length?slice.map(h=>`
+    <tr>
+      <td>${fdate(h.date)}</td><td><strong>${h.jina}</strong></td>
+      <td>${h.aina==='mkopo'?'<span class="badge bg-r">Mkopo</span>':'<span class="badge bg-g">Malipo</span>'}</td>
+      <td style="color:${h.aina==='mkopo'?'#9B2335':'#2D6A4F'};font-weight:500">${h.aina==='mkopo'?'+':'-'}${ft(h.kiasi)}</td>
+      <td style="font-size:12px">${h.seller_name||'—'}</td>
+      <td style="font-size:12px">${h.payment_to_name||'—'}</td>
+    </tr>`).join(''):'<tr><td colspan="6" class="empty">Hakuna historia</td></tr>';
+}
+
+function aRenderMatumizi(){
+  const f=document.getElementById('a-mt-filter')?.value||'mwezi';
+  const data=DB.get('gharama').filter(g=>g.date>=dateStart(f)).sort((a,b)=>b.date.localeCompare(a.date));
+  const now=new Date(),ms=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-01';
+  document.getElementById('a-mt-mwezi').textContent=ft(DB.get('gharama').filter(g=>g.date>=ms).reduce((s,g)=>s+g.kiasi,0));
+  document.getElementById('a-mt-leo').textContent=ft(DB.get('gharama').filter(g=>g.date===today()).reduce((s,g)=>s+g.kiasi,0));
+  document.getElementById('a-mt-tbody').innerHTML=data.length?data.map(g=>`
+    <tr>
+      <td>${fdate(g.date)}</td><td><span class="badge bg-a">${g.aina}</span></td>
+      <td>${g.maelezo||'—'}</td><td><strong>${ft(g.kiasi)}</strong></td>
+      <td><button class="btn btn-xs btn-d" onclick="aDelGh('${g.id}')">Futa</button></td>
+    </tr>`).join(''):'<tr><td colspan="5" class="empty">Hakuna rekodi</td></tr>';
+}
+function aSaveGh(){const _b=document.querySelector('#mo-a-gh .btn-p');setBtnLoad(_b,true);
+  const aina=document.getElementById('a-gh-aina').value,kiasi=Number(document.getElementById('a-gh-kiasi').value)||0;
+  const maelezo=document.getElementById('a-gh-maelezo').value;
+  if(kiasi<1){toast('Ingiza kiasi!','err');return}
+  const list=DB.get('gharama');list.push({id:uid(),date:today(),aina,kiasi,maelezo});DB.set('gharama',list);
+  document.getElementById('a-gh-kiasi').value='';document.getElementById('a-gh-maelezo').value='';
+  setBtnLoad(_b,false);closeMo('mo-a-gh');toast('Gharama imehifadhiwa!');aRenderMatumizi();
+}
+function aDelGh(id){if(!confirm('Futa?'))return;DB.del('gharama',id);aRenderMatumizi()}
+
+function aRenderRipoti(){
+  const f=document.getElementById('a-rp-period')?.value||'mwezi',start=dateStart(f);
+  // normalize dates before filtering
+  const allMauzo=DB.get('mauzo').map(m=>normRecord('mauzo',m));
+  const allBatches=DB.get('batches').map(b=>normRecord('batches',b));
+  const allGharama=DB.get('gharama').map(g=>normRecord('gharama',g));
+  const mauzo=allMauzo.filter(m=>m.date>=start);
+  const batches=allBatches.filter(b=>b.date>=start);
+  const gh=allGharama.filter(g=>g.date>=start);
+  const mapato=mauzo.reduce((s,m)=>s+normNum(m.jumla),0);
+  const matumizi=gh.reduce((s,g)=>s+normNum(g.kiasi),0);
+  const mkopo=mauzo.filter(m=>normBool(m.mkopo)).reduce((s,m)=>s+normNum(m.mkopo_kiasi),0);
+  document.getElementById('a-rp-mapato').textContent=ft(mapato);
+  document.getElementById('a-rp-matumizi').textContent=ft(matumizi);
+  const fe=document.getElementById('a-rp-faida');
+  fe.textContent=ft(mapato-matumizi);
+  fe.style.color=mapato>=matumizi?'#2D6A4F':'#9B2335';
+  document.getElementById('a-rp-mkopo').textContent=ft(mkopo);
+
+  const prods=getProducts(),byP={};
+  prods.forEach(p=>byP[p.id]={name:p.name,pkt:0,mapato:0});
+  mauzo.forEach(m=>{
+    const pid=String(m.pid);
+    if(!byP[pid]) byP[pid]={name:m.name||pid,pkt:0,mapato:0};
+    byP[pid].pkt+=normNum(m.pkt);
+    byP[pid].mapato+=normNum(m.jumla);
+  });
+  const sorted=Object.values(byP).filter(p=>p.pkt>0).sort((a,b)=>b.mapato-a.mapato);
+  document.getElementById('a-rp-bidhaa').innerHTML=sorted.length?sorted.map(p=>`
+    <div class="fb" style="padding:7px 0;border-bottom:.5px solid var(--bg2)">
+      <div><strong>${p.name}</strong><br><span style="font-size:11px;color:var(--text3)">${fn(p.pkt)} pkt</span></div>
+      <strong style="color:#2D6A4F">${ft(p.mapato)}</strong>
+    </div>`).join(''):'<div class="empty">Hakuna data ya mauzo</div>';
+
+  document.getElementById('a-rp-sellers').innerHTML=getUsers().filter(u=>u.role==='seller').map(u=>{
+    const sm=mauzo.filter(m=>String(m.seller_id)===String(u.id));
+    return`<div class="fb" style="padding:7px 0;border-bottom:.5px solid var(--bg2)">
+      <div><strong>${u.name}</strong><br><span style="font-size:11px;color:var(--text3)">${fn(sm.reduce((x,m)=>x+normNum(m.pkt),0))} pkt</span></div>
+      <strong>${ft(sm.reduce((x,m)=>x+normNum(m.jumla),0))}</strong>
+    </div>`;
+  }).join('')||'<div class="empty">Hakuna sellers</div>';
+
+  document.getElementById('a-rp-tofauti').innerHTML=prods.map(p=>{
+    const z=batches.filter(b=>String(b.pid)===String(p.id)).reduce((s,b)=>s+normNum(b.pkt),0);
+    const u=mauzo.filter(m=>String(m.pid)===String(p.id)).reduce((s,m)=>s+normNum(m.pkt),0);
+    const t=z-u,pct=z>0?Math.round(t/z*100):0;
+    return`<tr><td><strong>${p.name}</strong></td><td>${fn(z)}</td><td>${fn(u)}</td>
+      <td style="color:${t>z*.1?'#9B2335':'#2D6A4F'}">${fn(t)}</td>
+      <td><span class="badge ${pct>15?'bg-r':pct>5?'bg-a':'bg-g'}">${pct}%</span></td></tr>`;
+  }).join('');
+}
+
+function aRenderBidhaa(){
+  document.getElementById('a-bd-tbody').innerHTML=getProducts().map(p=>`
+    <tr>
+      <td><strong>${p.name}</strong></td><td>${ft(p.bei)}</td><td>${ft(p.bei_jumla)}</td>
+      <td>
+        <button class="btn btn-xs btn-s" onclick="aEditBd('${p.id}')">Edit</button>
+        <button class="btn btn-xs btn-d" onclick="aDelBd('${p.id}')" style="margin-left:4px">Futa</button>
+      </td>
+    </tr>`).join('');
+}
+function aLoadBd(){document.getElementById('a-bd-eid').value='';document.getElementById('a-bd-title').textContent='Bidhaa Mpya';['a-bd-name','a-bd-bei','a-bd-bjumla','a-bd-rangi'].forEach(id=>document.getElementById(id).value='')}
+function aEditBd(id){
+  const p=getProducts().find(x=>x.id===id);if(!p)return;
+  document.getElementById('a-bd-eid').value=id;document.getElementById('a-bd-title').textContent='Hariri Bidhaa';
+  document.getElementById('a-bd-name').value=p.name;document.getElementById('a-bd-bei').value=p.bei;
+  document.getElementById('a-bd-bjumla').value=p.bei_jumla;document.getElementById('a-bd-rangi').value=p.rangi||'';
+  openMo('mo-a-bd');
+}
+function aSaveBd(){const _b=document.querySelector('#mo-a-bd .btn-p');setBtnLoad(_b,true);
+  const name=document.getElementById('a-bd-name').value.trim(),bei=Number(document.getElementById('a-bd-bei').value)||0;
+  const bjumla=Number(document.getElementById('a-bd-bjumla').value)||0,rangi=document.getElementById('a-bd-rangi').value||'#2D6A4F';
+  const eid=document.getElementById('a-bd-eid').value;
+  if(!name||!bei){toast('Jaza jina na bei!','err');return}
+  let prods=getProducts();
+  if(eid){const i=prods.findIndex(p=>p.id===eid);if(i>=0)prods[i]={...prods[i],name,bei,bei_jumla:bjumla,rangi}}
+  else prods.push({id:uid(),name,bei,bei_jumla:bjumla,rangi});
+  DB.set('products',prods);setBtnLoad(_b,false);closeMo('mo-a-bd');toast('Bidhaa imehifadhiwa!');aRenderBidhaa();
+}
+function aDelBd(id){if(!confirm('Futa bidhaa hii?'))return;DB.del('products',id);aRenderBidhaa()}
+
+function aRenderWatumiaji(){
+  document.getElementById('a-usr-tbody').innerHTML=getUsers().map(u=>`
+    <tr>
+      <td><strong>${u.name}</strong></td>
+      <td style="font-family:monospace">${u.username}</td>
+      <td><span class="badge ${u.role==='admin'?'bg-p':u.role==='seller'?'bg-g':'bg-a'}">${u.role}</span></td>
+      <td><span class="badge ${u.active?'bg-g':'bg-r'}">${u.active?'Amewezeshwa':'Amezuiwa'}</span></td>
+      <td>
+        <button class="btn btn-xs btn-s" onclick="aEditUsr('${u.id}')">Edit</button>
+        ${u.id!==ME?.id?`<button class="btn btn-xs btn-d" onclick="aDelUsr('${u.id}')" style="margin-left:4px">Futa</button>`:''}
+      </td>
+    </tr>`).join('');
+}
+function aClearUsr(){document.getElementById('a-usr-eid').value='';document.getElementById('a-usr-title').textContent='Mtumiaji Mpya';['a-usr-name','a-usr-uname','a-usr-pass'].forEach(id=>document.getElementById(id).value='');document.getElementById('a-usr-role').value='seller';document.getElementById('a-usr-active').value='true'}
+function aEditUsr(id){
+  const u=getUsers().find(x=>x.id===id);if(!u)return;
+  document.getElementById('a-usr-eid').value=id;document.getElementById('a-usr-title').textContent='Hariri Mtumiaji';
+  document.getElementById('a-usr-name').value=u.name;document.getElementById('a-usr-uname').value=u.username;
+  document.getElementById('a-usr-pass').value=u.password;document.getElementById('a-usr-role').value=u.role;
+  document.getElementById('a-usr-active').value=String(u.active);openMo('mo-a-usr');
+}
+function aSaveUsr(){const _b=document.querySelector('#mo-a-usr .btn-p');setBtnLoad(_b,true);
+  const name=document.getElementById('a-usr-name').value.trim(),uname=document.getElementById('a-usr-uname').value.trim().toLowerCase();
+  const pass=document.getElementById('a-usr-pass').value,role=document.getElementById('a-usr-role').value;
+  const active=document.getElementById('a-usr-active').value==='true',eid=document.getElementById('a-usr-eid').value;
+  if(!name||!uname||!pass){toast('Jaza taarifa zote!','err');return}
+  let users=getUsers();
+  if(eid){const i=users.findIndex(u=>u.id===eid);if(i>=0)users[i]={...users[i],name,username:uname,password:pass,role,active}}
+  else{
+    if(users.find(u=>u.username.toLowerCase()===uname)){toast('Username tayari ipo!','err');return}
+    users.push({id:uid(),name,username:uname,password:pass,role,active});
+  }
+  DB.set('users',users);setBtnLoad(_b,false);closeMo('mo-a-usr');toast('Mtumiaji amehifadhiwa!');aRenderWatumiaji();
+}
+function aDelUsr(id){if(!confirm('Futa mtumiaji huyu?'))return;DB.del('users',id);aRenderWatumiaji()}
+
+// ════════════════════════════════════════
+// ANALYTICS
+// ════════════════════════════════════════
+function aRenderAnalytics(){
+  const period=document.getElementById('an-period')?.value||'mwezi';
+  const start=dateStart(period);
+  const mauzo=DB.get('mauzo').filter(m=>m.date>=start);
+  const prods=getProducts();
+  const totalMapato=mauzo.reduce((s,m)=>s+m.jumla,0);
+
+  // days in period for daily average
+  const days=Math.max(1,Math.round((new Date()-new Date(start))/(1000*60*60*24)));
+
+  // ── PRODUCT ANALYTICS ──
+  const byProd={};
+  prods.forEach(p=>byProd[p.id]={name:p.name,pkt:0,mapato:0,orders:new Set()});
+  mauzo.forEach(m=>{
+    if(!byProd[m.pid]) byProd[m.pid]={name:m.name,pkt:0,mapato:0,orders:new Set()};
+    byProd[m.pid].pkt+=m.pkt;
+    byProd[m.pid].mapato+=m.jumla;
+    byProd[m.pid].orders.add(m.saleId||m.id);
+  });
+  const prodRows=Object.values(byProd).filter(p=>p.pkt>0).sort((a,b)=>b.mapato-a.mapato);
+  const maxPkt=Math.max(...prodRows.map(p=>p.pkt),1);
+
+  // bar chart
+  const chartEl=document.getElementById('an-prod-chart');
+  if(chartEl){
+    chartEl.innerHTML=prodRows.length?`
+      <div style="display:flex;align-items:flex-end;gap:8px;height:80px;padding:0 4px">
+        ${prodRows.map(p=>{
+          const h=Math.max(4,Math.round(p.pkt/maxPkt*72));
+          return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+            <div style="font-size:10px;color:var(--text3)">${fn(p.pkt)}</div>
+            <div style="width:100%;height:${h}px;background:var(--accent);border-radius:4px 4px 0 0;opacity:${0.5+p.pkt/maxPkt*0.5}"></div>
+            <div style="font-size:10px;color:var(--text2);text-align:center">${p.name.slice(0,6)}</div>
+          </div>`;
+        }).join('')}
+      </div>`:'<div class="empty">Hakuna data</div>';
+  }
+
+  document.getElementById('an-prod-tbody').innerHTML=prodRows.length?prodRows.map((p,i)=>{
+    const pct=totalMapato>0?Math.round(p.mapato/totalMapato*100):0;
+    const avg=(p.pkt/days).toFixed(1);
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    return`<tr>
+      <td>${medal} ${i+1}</td>
+      <td><strong>${p.name}</strong></td>
+      <td style="font-weight:600;color:#2D6A4F">${fn(p.pkt)}</td>
+      <td>${ft(p.mapato)}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="flex:1;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:var(--accent);border-radius:3px"></div>
+          </div>
+          <span style="font-size:12px;min-width:28px">${pct}%</span>
+        </div>
+      </td>
+      <td style="font-size:12px;color:var(--text3)">${avg} pkt/siku</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="6" class="empty">Hakuna data</td></tr>';
+
+  // ── CUSTOMER ANALYTICS ──
+  const wateja=DB.get('wateja');
+  const custData=wateja.map(w=>{
+    const wM=mauzo.filter(m=>m.mtejaId===w.id);
+    if(!wM.length) return null;
+    const jumla=wM.reduce((s,m)=>s+m.jumla,0);
+    const pkt=wM.reduce((s,m)=>s+m.pkt,0);
+    const orders=new Set(wM.map(m=>m.saleId||m.id)).size;
+    const deni=Object.values(w.deni_kwa_seller||{}).reduce((a,b)=>a+b,0);
+    // favourite product
+    const bp={};wM.forEach(m=>{bp[m.name]=(bp[m.name]||0)+m.pkt});
+    const fav=Object.entries(bp).sort((a,b)=>b[1]-a[1])[0];
+    return{jina:w.jina,jumla,pkt,orders,deni,fav:fav?fav[0]:'—'};
+  }).filter(Boolean).sort((a,b)=>b.jumla-a.jumla);
+
+  document.getElementById('an-cust-tbody').innerHTML=custData.length?custData.slice(0,20).map((c,i)=>{
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    return`<tr>
+      <td>${medal} ${i+1}</td>
+      <td><strong>${c.jina}</strong></td>
+      <td style="font-weight:600;color:#2D6A4F">${ft(c.jumla)}</td>
+      <td>${fn(c.pkt)} pkt</td>
+      <td>${c.orders}</td>
+      <td><span class="badge bg-a">${c.fav}</span></td>
+      <td style="color:${c.deni>0?'#9B2335':'var(--text3)'}">${c.deni>0?ft(c.deni):'—'}</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="7" class="empty">Hakuna wateja wenye mauzo katika kipindi hiki</td></tr>';
+
+  // ── SELLER ANALYTICS ──
+  const sellers=getUsers().filter(u=>u.role==='seller');
+  document.getElementById('an-seller-tbody').innerHTML=sellers.map(s=>{
+    const sm=mauzo.filter(m=>m.seller_id===s.id);
+    const mapato=sm.reduce((x,m)=>x+m.jumla,0);
+    const pkt=sm.reduce((x,m)=>x+m.pkt,0);
+    const orders=new Set(sm.map(m=>m.saleId||m.id)).size;
+    const avg=orders>0?Math.round(mapato/orders):0;
+    const mkopo=sm.filter(m=>m.mkopo).reduce((x,m)=>x+m.mkopo_kiasi,0);
+    return`<tr>
+      <td><strong>${s.name}</strong></td>
+      <td style="font-weight:600">${ft(mapato)}</td>
+      <td>${fn(pkt)} pkt</td>
+      <td>${orders}</td>
+      <td style="font-size:12px;color:var(--text3)">${ft(avg)}</td>
+      <td style="color:${mkopo>0?'#9B2335':'var(--text3)'}">${mkopo>0?ft(mkopo):'—'}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="6" class="empty">Hakuna sellers</td></tr>';
+}
+
+// ════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════
+function getBakeryInfo(){
+  return CACHE.obj('bakery_info',{
+    name:'Bakery Manager',address:'Dar es Salaam, Tanzania',
+    phone:'',email:'',tin:'',footer:'Asante kwa kununua! Karibuni tena.',
+    tax:0,currency:'Tsh'
+  });
+}
+function aRenderSettings(){
+  const info=getBakeryInfo();
+  Object.entries(info).forEach(([k,v])=>{
+    const el=document.getElementById('set-'+k);
+    if(el) el.value=v||'';
+  });
+  settingsPreview();
+}
+function settingsPreview(){
+  const g=id=>document.getElementById(id)?.value||'';
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
+  set('prev-name',g('set-name')||'Bakery Yako');
+  set('prev-address',g('set-address')||'Anwani yako');
+  set('prev-phone',g('set-phone')?'📞 '+g('set-phone'):'');
+  set('prev-tin',g('set-tin')?'TIN: '+g('set-tin'):'');
+  set('prev-footer',g('set-footer')||'Asante kwa kununua!');
+  set('prev-date',fdate(today()));
+}
+function saveSettings(){
+  const info={
+    name:document.getElementById('set-name')?.value||'',
+    address:document.getElementById('set-address')?.value||'',
+    phone:document.getElementById('set-phone')?.value||'',
+    email:document.getElementById('set-email')?.value||'',
+    tin:document.getElementById('set-tin')?.value||'',
+    footer:document.getElementById('set-footer')?.value||'Asante kwa kununua!',
+    tax:Number(document.getElementById('set-tax')?.value)||0,
+    currency:document.getElementById('set-currency')?.value||'Tsh',
+  };
+  CACHE.sObj('bakery_info',info);
+  settingsPreview();
+  toast('Mipangilio imehifadhiwa! ✓');
+}
+// live preview
+setTimeout(()=>{
+  ['set-name','set-address','set-phone','set-tin','set-footer'].forEach(id=>{
+    document.getElementById(id)?.addEventListener('input',settingsPreview);
+  });
+},800);
+
+// ════════════════════════════════════════
+// INVOICE & PRINT
+// ════════════════════════════════════════
+let invItems=[];
+
+function aRenderInvoice(){
+  const d=document.getElementById('inv-date');
+  if(d&&!d.value) d.value=today();
+  const pr=document.getElementById('pr-day-date');
+  if(pr&&!pr.value) pr.value=today();
+  const pp=document.getElementById('pr-prod-date');
+  if(pp&&!pp.value) pp.value=today();
+  const sel=document.getElementById('inv-mteja');
+  if(sel){
+    const wateja=DB.get('wateja');
+    sel.innerHTML='<option value="">— Kawaida (bila mteja) —</option>'+
+      wateja.map(w=>{
+        const deni=Object.values(w.deni_kwa_seller||{}).reduce((a,b)=>a+b,0);
+        return`<option value="${w.id}">${w.jina}${deni>0?' — Deni: '+ft(deni):''}`;
+      }).join('');
+  }
+  const invNo=document.getElementById('inv-no');
+  if(invNo&&!invNo.value){
+    const invList=CACHE.get('invoices')||[];
+    invNo.value='INV-'+String(invList.length+1).padStart(4,'0');
+  }
+  const info=getBakeryInfo();
+  const taxEl=document.getElementById('inv-tax');
+  if(taxEl) taxEl.value=info.tax||0;
+  if(!invItems.length) invItems=[{pid:'',name:'',qty:1,bei:0}];
+  invRenderItems();
+}
+
+function invMtejaChanged(){
+  const wid=document.getElementById('inv-mteja')?.value;
+  if(!wid) return;
+  const w=DB.get('wateja').find(x=>x.id===wid);
+  if(!w) return;
+  const deni=Object.values(w.deni_kwa_seller||{}).reduce((a,b)=>a+b,0);
+  if(deni>0) toast('Mteja huyu ana deni la '+ft(deni),'warn');
+}
+
+function invCalcTotals(){
+  const subtotal=invItems.reduce((s,i)=>s+i.qty*(i.bei||0),0);
+  const discPct=Number(document.getElementById('inv-disc')?.value)||0;
+  const taxPct=Number(document.getElementById('inv-tax')?.value)||0;
+  const paid=Number(document.getElementById('inv-paid')?.value)||0;
+  const discAmt=Math.round(subtotal*discPct/100);
+  const afterDisc=subtotal-discAmt;
+  const taxAmt=Math.round(afterDisc*taxPct/100);
+  const total=afterDisc+taxAmt;
+  const due=Math.max(0,total-paid);
+  const setT=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=ft(v)};
+  setT('inv-subtotal',subtotal);
+  setT('inv-disc-amt',discAmt);
+  setT('inv-tax-amt',taxAmt);
+  setT('inv-total',total);
+  setT('inv-due-amt',due);
+  const dueEl=document.getElementById('inv-due-amt');
+  if(dueEl) dueEl.style.color=due>0?'var(--red)':'var(--green)';
+}
+
+function invRenderItems(){
+  const prods=getProducts();
+  const el=document.getElementById('inv-items-list');
+  if(!el) return;
+  el.innerHTML=invItems.map((item,i)=>`
+    <div style="display:grid;grid-template-columns:1fr 70px 90px 28px;gap:6px;margin-bottom:8px;align-items:center">
+      <select onchange="invSetProd(${i},this.value)" style="padding:7px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:12px;background:var(--bg);color:var(--text)">
+        <option value="">Chagua bidhaa</option>
+        ${prods.map(p=>`<option value="${p.id}" ${item.pid===p.id?'selected':''}>${p.name} — ${ft(p.bei)}</option>`).join('')}
+      </select>
+      <input type="number" value="${item.qty}" min="1"
+        style="padding:7px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:12px;text-align:center;background:var(--bg);color:var(--text)"
+        onchange="invSetQty(${i},this.value)">
+      <div style="font-size:13px;font-weight:600;color:var(--accent);padding:7px 4px">${ft(item.qty*(item.bei||0))}</div>
+      <button onclick="invRemoveItem(${i})" style="background:var(--rbg);color:var(--red);border:none;border-radius:6px;cursor:pointer;padding:6px;font-size:14px">×</button>
+    </div>`).join('');
+  invCalcTotals();
+}
+
+function invAddItem(){invItems.push({pid:'',name:'',qty:1,bei:0});invRenderItems()}
+function invRemoveItem(i){invItems.splice(i,1);if(!invItems.length)invItems=[{pid:'',name:'',qty:1,bei:0}];invRenderItems()}
+function invSetProd(i,pid){
+  const p=getProducts().find(x=>x.id===pid);
+  if(p){invItems[i].pid=pid;invItems[i].name=p.name;invItems[i].bei=p.bei;}
+  invRenderItems();
+}
+function invSetQty(i,v){invItems[i].qty=Math.max(1,Number(v)||1);invRenderItems()}
+
+function printInvoice(){
+  const info=getBakeryInfo();
+  const cur=info.currency||'Tsh';
+  const fmtC=n=>`${cur} ${fn(n)}`;
+  const invNo=document.getElementById('inv-no')?.value||'INV-0001';
+  const invDate=document.getElementById('inv-date')?.value||today();
+  const invDue=document.getElementById('inv-due')?.value||'';
+  const mtejaId=document.getElementById('inv-mteja')?.value;
+  const mtejaName=mtejaId?DB.get('wateja').find(w=>w.id===mtejaId)?.jina||'Kawaida':'Kawaida';
+  const discPct=Number(document.getElementById('inv-disc')?.value)||0;
+  const taxPct=Number(document.getElementById('inv-tax')?.value)||0;
+  const paid=Number(document.getElementById('inv-paid')?.value)||0;
+  const items=invItems.filter(i=>i.pid&&i.qty>0);
+  if(!items.length){toast('Ongeza bidhaa kwanza!','err');return}
+  const subtotal=items.reduce((s,i)=>s+i.qty*i.bei,0);
+  const discAmt=Math.round(subtotal*discPct/100);
+  const afterDisc=subtotal-discAmt;
+  const taxAmt=Math.round(afterDisc*taxPct/100);
+  const total=afterDisc+taxAmt;
+  const due=Math.max(0,total-paid);
+
+  // save invoice + update customer debt
+  const invRec={id:uid(),no:invNo,date:invDate,mtejaId,mtejaName,items,subtotal,discPct,discAmt,taxPct,taxAmt,total,paid,due};
+  const invList=CACHE.get('invoices')||[];invList.push(invRec);CACHE.set('invoices',invList);
+  if(mtejaId&&due>0){
+    const wt=DB.get('wateja'),w=wt.find(x=>x.id===mtejaId);
+    if(w){
+      const aid=ME?.id||'admin';
+      w.deni_kwa_seller=w.deni_kwa_seller||{};
+      w.deni_kwa_seller[aid]=(w.deni_kwa_seller[aid]||0)+due;
+      w.historia=w.historia||[];
+      w.historia.push({date:invDate,aina:'mkopo',kiasi:due,seller_id:aid,seller_name:'Invoice '+invNo,maelezo:'Invoice '+invNo});
+      DB.set('wateja',wt);
+    }
+  }
+
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice ${invNo}</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',Arial,sans-serif;max-width:700px;margin:0 auto;padding:32px 28px;color:#1C1410;background:#fff;font-size:13px;line-height:1.5}
+    .hdr{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:20px;margin-bottom:24px;border-bottom:3px solid #C05A1F}
+    .biz-name{font-size:22px;font-weight:800;color:#C05A1F;letter-spacing:-.3px}
+    .biz-sub{font-size:12px;color:#6B5744;margin-top:4px;line-height:1.7}
+    .inv-tag{background:#1C1410;color:#fff;display:inline-block;padding:4px 14px;border-radius:16px;font-size:11px;font-weight:700;letter-spacing:1.5px;margin-bottom:8px}
+    .inv-meta{font-size:12px;color:#5A4530;text-align:right;line-height:2}
+    table{width:100%;border-collapse:collapse;margin:18px 0}
+    thead tr{background:#1C1410}
+    th{color:#fff;padding:9px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;text-align:left}
+    td{padding:10px 12px;border-bottom:1px solid #EDE0CC;font-size:13px;vertical-align:middle}
+    tbody tr:last-child td{border-bottom:2px solid #1C1410}
+    tbody tr:hover td{background:#FAF7F3}
+    .totals{margin-left:auto;width:280px;margin-top:8px}
+    .tr{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #EDE0CC;font-size:13px;color:#5A4530}
+    .tr.big{font-size:17px;font-weight:800;color:#1C1410;border:none;border-top:2px solid #1C1410;padding-top:10px}
+    .tr.grn{color:#1A6838;font-weight:600}
+    .paid-box{margin-top:20px;padding:14px 16px;border:1.5px solid #DDD0C0;border-radius:10px;background:#FAF7F3}
+    .paid-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;color:#5A4530}
+    .due-box{margin-top:10px;padding:12px 16px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+    .due-box.owe{background:#FDECEC;border:2px solid #B01828}
+    .due-box.ok{background:#D5F5E3;border:2px solid #1A6838}
+    .foot{margin-top:36px;padding-top:16px;border-top:1px solid #EDE0CC;text-align:center;color:#A8927A;font-size:12px}
+    @media print{@page{margin:.5cm}button{display:none}}
+  </style></head><body>
+  <div class="hdr">
+    <div>
+      <div class="biz-name">${info.name||'Bakery'}</div>
+      <div class="biz-sub">${[info.address,info.phone?'📞 '+info.phone:'',info.email?'✉️ '+info.email:'',info.tin?'TIN: '+info.tin:''].filter(Boolean).join('<br>')}</div>
+    </div>
+    <div>
+      <div class="inv-tag">INVOICE</div>
+      <div class="inv-meta"><strong>#${invNo}</strong><br>Tarehe: <strong>${fdate(invDate)}</strong>${invDue?'<br>Due: <strong>'+fdate(invDue)+'</strong>':''}<br>Mteja: <strong>${mtejaName}</strong></div>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Bidhaa</th><th style="text-align:right">Pkt</th><th style="text-align:right">Bei/pkt</th><th style="text-align:right">Jumla</th></tr></thead>
+    <tbody>${items.map((it,idx)=>`<tr><td style="color:#A8927A">${idx+1}</td><td><strong>${it.name}</strong></td><td style="text-align:right">${fn(it.qty)}</td><td style="text-align:right">${fmtC(it.bei)}</td><td style="text-align:right;font-weight:700">${fmtC(it.qty*it.bei)}</td></tr>`).join('')}</tbody>
+  </table>
+  <div class="totals">
+    <div class="tr"><span>Subtotal</span><span>${fmtC(subtotal)}</span></div>
+    ${discAmt>0?`<div class="tr grn"><span>Punguzo (${discPct}%)</span><span>− ${fmtC(discAmt)}</span></div>`:''}
+    ${taxAmt>0?`<div class="tr"><span>VAT/Ushuru (${taxPct}%)</span><span>+ ${fmtC(taxAmt)}</span></div>`:''}
+    <div class="tr big"><span>JUMLA</span><span style="color:#C05A1F">${fmtC(total)}</span></div>
+  </div>
+  <div class="paid-box">
+    <div class="paid-row"><span>Kiasi kilicholipwa</span><strong>${fmtC(paid)}</strong></div>
+    <div class="due-box ${due>0?'owe':'ok'}">
+      <span style="font-weight:700;font-size:14px">${due>0?'💳 DENI BAKI (Amount Due)':'✅ IMELIPWA KAMILI'}</span>
+      <strong style="font-size:20px">${fmtC(due)}</strong>
+    </div>
+  </div>
+  <div class="foot">${info.footer||'Asante kwa kununua!'}</div>
+  <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
+</body></html>`);
+  win.document.close();
+  toast('Invoice imetayarishwa!');
+}
+// ── THEME ─────────────────────────────────────────────
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('bk_theme',t);
+  document.querySelectorAll('.sb-theme').forEach(b=>b.textContent=t==='dark'?'☀️':'🌙');
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')||'light';
+  applyTheme(cur==='dark'?'light':'dark');
+}
+
+// ── BOOT ──────────────────────────────────────────────
+(function boot(){
+  // Restore theme
+  const savedTheme=localStorage.getItem('bk_theme')||'light';
+  applyTheme(savedTheme);
+
+  // Login button & keyboard
+  const lBtn=document.getElementById('l-btn');
+  const lPass=document.getElementById('l-pass');
+  const lUser=document.getElementById('l-user');
+  if(lBtn) lBtn.addEventListener('click', doLogin);
+  if(lPass) lPass.addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+  if(lUser) lUser.addEventListener('keydown', e=>{ if(e.key==='Enter') lPass?.focus(); });
+
+  // Counter nav — uses data-c
+  document.querySelectorAll('#v-counter .ni[data-c]').forEach(n=>n.addEventListener('click',()=>cGoto(n.dataset.c)));
+  document.querySelectorAll('#v-counter .mob-item[data-c]').forEach(n=>n.addEventListener('click',()=>cGoto(n.dataset.c)));
+  // Seller nav — uses data-s
+  document.querySelectorAll('#v-seller .ni[data-s]').forEach(n=>n.addEventListener('click',()=>sGoto(n.dataset.s)));
+  document.querySelectorAll('#v-seller .mob-item[data-s]').forEach(n=>n.addEventListener('click',()=>sGoto(n.dataset.s)));
+  // Admin nav — uses data-apg
+  document.querySelectorAll('#v-admin .ni[data-apg]').forEach(n=>n.addEventListener('click',()=>aGoto(n.dataset.apg)));
+  document.querySelectorAll('#v-admin .mob-item[data-apg]').forEach(n=>n.addEventListener('click',()=>aGoto(n.dataset.apg)));
+  // Modal close on backdrop
+  document.addEventListener('click',e=>{if(e.target.classList.contains('mo'))e.target.classList.remove('on')});
+
+  // Auto-login if session exists
+  const cu=CACHE.obj('current_user',null);
+  if(cu&&cu.id){
+    const found=getUsers().find(u=>u.id===cu.id&&u.active!==false);
+    if(found){ ME=found; showView(found.role); return; }
+  }
+  showView('login');
+})();
+</script>
+</body>
+</html>
